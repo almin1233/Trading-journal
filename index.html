@@ -109,7 +109,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .tabs {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
   background: var(--surface); border-top: 1px solid var(--line);
   padding: 6px max(12px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
 }
@@ -510,6 +510,11 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
 .rbar.p { background: var(--good); } .rbar.n { background: var(--bad); }
 .rnet { font-weight: 600; }
 @media (max-width: 520px) { .rrow { grid-template-columns: minmax(0, 1fr) 40px 44px auto; gap: 6px 8px; font-size: 13px; } }
+
+.btbox { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.btbox h3 { margin: 0; }
+.btbox input, .btbox select { background: var(--bg); }
+#v-backtest .card > h2 { margin-bottom: 12px; }
 </style>
 </head>
 <body>
@@ -616,6 +621,30 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
       <div class="grid2" id="reportBox"></div>
     </section>
 
+    <section class="view" id="v-backtest" aria-label="Backtest" hidden>
+      <section class="card" id="btIntro" hidden>
+        <h2>Backtest your Nasdaq futures plan</h2>
+        <ol class="steps">
+          <li><b>Replay a past day.</b> Open NQ (or MNQ) on TradingView and use Replay to rewind to a day you have not seen.</li>
+          <li><b>Trade it like it is live.</b> Take only the setups in your plan. Do not peek ahead.</li>
+          <li><b>Log every trade here.</b> Tap Add backtest. Choose the contract, enter entry, exit and stop, and the dollars and R fill in for you. Add a screenshot and draw on it.</li>
+        </ol>
+        <p class="hint">Aim for at least 50 to 100 trades before you trust the numbers. These trades never touch your payout tracker.</p>
+        <div class="actions"><button type="button" class="primary" id="btFirst">Add backtest trade</button></div>
+      </section>
+      <div class="kpis" id="btKpis"></div>
+      <section class="card" id="btChartCard">
+        <h2>Backtest equity</h2>
+        <div class="chart" id="btChart"></div>
+        <div class="legend" id="btLegend"></div>
+      </section>
+      <div class="grid2" id="btReports"></div>
+      <section class="card">
+        <h2>Backtest trades</h2>
+        <div id="btList"></div>
+      </section>
+    </section>
+
     <section class="view" id="v-rules" aria-label="Rules" hidden>
       <section class="card">
         <h2>Account rules</h2>
@@ -670,6 +699,19 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
         </fieldset>
       </div>
       <datalist id="symList"></datalist>
+      <div class="btbox" id="btBox" hidden>
+        <h3>Futures calculator</h3>
+        <div class="f2">
+          <label for="eCv">Contract<select id="eCv"></select></label>
+          <label for="eQty">Contracts<input type="number" id="eQty" min="1" step="1" value="1" inputmode="numeric"></label>
+        </div>
+        <div class="f2">
+          <label for="eEnt">Entry price<input type="number" id="eEnt" step="0.25" inputmode="decimal" placeholder="21050.25"></label>
+          <label for="eExt">Exit price<input type="number" id="eExt" step="0.25" inputmode="decimal" placeholder="21080.50"></label>
+          <label for="eStop">Stop price, optional<input type="number" id="eStop" step="0.25" inputmode="decimal" placeholder="21035.00"></label>
+        </div>
+        <p class="hint" id="btOut">Pick Long or Short, then enter entry and exit. The profit fills in for you.</p>
+      </div>
       <div class="f2">
         <label for="eAmt">Profit or loss, in dollars<input type="number" id="eAmt" min="0" step="0.01" inputmode="decimal" placeholder="250" required></label>
         <fieldset class="seg">
@@ -817,6 +859,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
 <script>
 (function () {
   'use strict';
+  var CONTRACTS = { NQ: ['NQ  ·  $20 per point', 20], MNQ: ['MNQ  ·  $2 per point', 2], ES: ['ES  ·  $50 per point', 50], MES: ['MES  ·  $5 per point', 5], GC: ['GC  ·  $100 per point', 100], MGC: ['MGC  ·  $10 per point', 10] };
   var DEF = { startProfit: 0, priorBest: 0, priorWins: 0, buffer: 0, minPayout: 0, winMin: 200, winsNeeded: 5, limitPct: 40, dailyTarget: 200, stopLoss: 100 };
   var FIELDS = [
     ['startProfit', 'Profit before tracking', 'Total profit you already had when you started using this journal'],
@@ -836,11 +879,14 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     { id: 'dashboard', label: 'Dashboard', sub: 'Payout readiness at a glance', icon: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>' },
     { id: 'journal', label: 'Journal', sub: 'Every trade, with notes and screenshots', icon: '<path d="M5 6h14M5 12h14M5 18h9"/>' },
     { id: 'reports', label: 'Reports', sub: 'Where you make money and where you lose it', icon: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' },
+    { id: 'backtest', label: 'Backtest', sub: 'Practice your plan on past days. Does not touch your payout', icon: '<path d="M9 3h6M10 3v6l-5.4 9.2A2 2 0 006.3 21h11.4a2 2 0 001.7-2.8L14 9V3"/><path d="M7.5 15h9"/>' },
     { id: 'rules', label: 'Rules', sub: 'Account rules, backup and theme', icon: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>' }
   ];
 
   var cfg = Object.assign({}, DEF);
   var entries = {};
+  function liveList() { return Object.values(entries).filter(function (e) { return !e.bt; }); }
+  function btList() { return Object.values(entries).filter(function (e) { return e.bt; }); }
   var idb = null;
   function freshMem() { return { kv: new Map(), entries: new Map(), images: new Map(), tombs: new Map() }; }
   var mem = freshMem();
@@ -1020,7 +1066,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
   }
   function inRange(d, b) { return (!b[0] || d >= b[0]) && (!b[1] || d <= b[1]); }
   function calc() {
-    var c = cfg, list = Object.values(entries), dm = {}, dc = {};
+    var c = cfg, list = liveList(), dm = {}, dc = {};
     list.forEach(function (e) { dm[e.date] = round2((dm[e.date] || 0) + e.pnl); dc[e.date] = (dc[e.date] || 0) + 1; });
     var dates = Object.keys(dm).sort(), run = c.startProfit;
     var rows = dates.map(function (d) { run = round2(run + dm[d]); return { date: d, pnl: dm[d], total: run, n: dc[d] }; });
@@ -1171,7 +1217,10 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
   }
 
   function renderPeriodChart(m) {
-    var W = 640, H = 270, L = 56, R = 16, T = 14, B = 30, rows = m.rows.filter(function (r) { return inRange(r.date, m.rg.b); });
+    drawPeriod($('chart'), $('legend1'), m.rows.filter(function (r) { return inRange(r.date, m.rg.b); }), 'a', 'No trades in this date range.');
+  }
+  function drawPeriod(box, lg, rows, uid2, emptyMsg) {
+    var W = 640, H = 270, L = 56, R = 16, T = 14, B = 30;
     var run = 0, pts = [{ y: 0, l: 'Start' }];
     rows.forEach(function (r) { run = round2(run + r.pnl); pts.push({ y: run, l: r.date }); });
     var ys = pts.map(function (p) { return p.y; });
@@ -1184,7 +1233,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     var Y = function (v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
     var y0 = Y(0), path = pts.map(function (p, i) { return X(i).toFixed(1) + ',' + Y(p.y).toFixed(1); }).join(' ');
     var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Profit and loss over the chosen dates"><title>Profit and loss over time</title>';
-    s += '<defs><clipPath id="clUp"><rect x="0" y="0" width="' + W + '" height="' + y0.toFixed(1) + '"/></clipPath><clipPath id="clDn"><rect x="0" y="' + y0.toFixed(1) + '" width="' + W + '" height="' + H + '"/></clipPath></defs>';
+    s += '<defs><clipPath id="clUp' + uid2 + '"><rect x="0" y="0" width="' + W + '" height="' + y0.toFixed(1) + '"/></clipPath><clipPath id="clDn' + uid2 + '"><rect x="0" y="' + y0.toFixed(1) + '" width="' + W + '" height="' + H + '"/></clipPath></defs>';
     for (var v = lo; v <= hi + step / 2; v += step) {
       s += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/>';
       s += '<text class="ax" text-anchor="end" x="' + (L - 8) + '" y="' + (Y(v) + 4).toFixed(1) + '">' + (v < 0 ? '-' : '') + '$' + Math.abs(Math.round(v)).toLocaleString('en-US') + '</text>';
@@ -1192,16 +1241,16 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     s += '<line class="zero" x1="' + L + '" x2="' + (W - R) + '" y1="' + y0.toFixed(1) + '" y2="' + y0.toFixed(1) + '"/>';
     if (pts.length > 1) {
       var poly = X(0).toFixed(1) + ',' + y0.toFixed(1) + ' ' + path + ' ' + X(n).toFixed(1) + ',' + y0.toFixed(1);
-      s += '<polygon class="parea up" clip-path="url(#clUp)" points="' + poly + '"/><polygon class="parea dn" clip-path="url(#clDn)" points="' + poly + '"/>';
-      s += '<polyline class="pline up" clip-path="url(#clUp)" points="' + path + '"/><polyline class="pline dn" clip-path="url(#clDn)" points="' + path + '"/>';
+      s += '<polygon class="parea up" clip-path="url(#clUp' + uid2 + ')" points="' + poly + '"/><polygon class="parea dn" clip-path="url(#clDn' + uid2 + ')" points="' + poly + '"/>';
+      s += '<polyline class="pline up" clip-path="url(#clUp' + uid2 + ')" points="' + path + '"/><polyline class="pline dn" clip-path="url(#clDn' + uid2 + ')" points="' + path + '"/>';
       s += '<circle class="pdot ' + (run >= 0 ? 'up' : 'dn') + '" cx="' + X(n).toFixed(1) + '" cy="' + Y(run).toFixed(1) + '" r="5"/>';
       s += '<text class="ax" x="' + L + '" y="' + (H - 8) + '">' + shortDate(pts[1].l) + '</text><text class="ax" text-anchor="end" x="' + (W - R) + '" y="' + (H - 8) + '">' + shortDate(pts[pts.length - 1].l) + '</text>';
     }
     s += '</svg>';
-    $('chart').innerHTML = s;
-    if (pts.length === 1) $('chart').appendChild(el('p', 'msg', 'No trades in this date range.'));
-    $('legend1').textContent = '';
-    var t = el('span'); t.appendChild(document.createTextNode('Total in range ')); t.appendChild(el('b', run > 0 ? 'pos' : (run < 0 ? 'neg' : ''), money(run, true))); $('legend1').appendChild(t);
+    box.innerHTML = s;
+    if (pts.length === 1) box.appendChild(el('p', 'msg', emptyMsg));
+    lg.textContent = '';
+    var t = el('span'); t.appendChild(document.createTextNode('Total ')); t.appendChild(el('b', run > 0 ? 'pos' : (run < 0 ? 'neg' : ''), money(run, true))); lg.appendChild(t);
   }
   function setChartMode(k) {
     chartMode = k;
@@ -1376,6 +1425,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
 
   /* ---------- journal list ---------- */
   function matches(e) {
+    if (e.bt) return false;
     if (jf.date && e.date !== jf.date) return false;
     if (jf.res === 'win' && !(e.pnl > 0)) return false;
     if (jf.res === 'loss' && !(e.pnl < 0)) return false;
@@ -1401,7 +1451,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
       return (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')) || b.created - a.created;
     });
     if (!list.length) {
-      var any = Object.keys(entries).length;
+      var any = liveList().length;
       box.appendChild(el('p', 'empty', any ? 'No trades match. Change the search or filters.' : 'No trades yet. Tap New trade to log your first one. You can add notes and screenshots to each trade.'));
       return;
     }
@@ -1435,6 +1485,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     if (e.side) t1.appendChild(el('span', 'sidepill', e.side === 'long' ? 'Long' : 'Short'));
     if (e.time) t1.appendChild(el('span', 'sidepill', e.time));
     if (e.rating) t1.appendChild(el('span', 'stars', '★'.repeat(e.rating)));
+    if (e.bt && isFinite(e.r)) t1.appendChild(el('span', 'sidepill', (e.r >= 0 ? '+' : '') + e.r + 'R'));
     t1.appendChild(el('span', 'pn ' + (e.pnl >= 0 ? 'pos' : 'neg'), money(e.pnl, true)));
     tb.appendChild(t1);
     if (e.setup) tb.appendChild(el('span', 'hint', e.setup));
@@ -1474,9 +1525,9 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     FIELDS.forEach(function (f) { var i = $('cfg_' + f[0]); if (i && document.activeElement !== i) i.value = cfg[f[0]]; });
   }
   function renderStat() {
-    var n = Object.keys(entries).length, s = 0;
-    Object.values(entries).forEach(function (e) { s += (e.images || []).length; });
-    $('stat').textContent = n + (n === 1 ? ' trade' : ' trades') + ' and ' + s + (s === 1 ? ' screenshot' : ' screenshots') + (user ? ' in your account.' : ' stored in this browser.');
+    var n = liveList().length, s = 0, nb = btList().length;
+    liveList().forEach(function (e) { s += (e.images || []).length; });
+    $('stat').textContent = n + (n === 1 ? ' trade' : ' trades') + (nb ? ', ' + nb + ' backtest ' + (nb === 1 ? 'trade' : 'trades') : '') + ' and ' + s + (s === 1 ? ' screenshot' : ' screenshots') + (user ? ' in your account.' : ' stored in this browser.');
     $('bkHint').textContent = user
       ? 'Your data is saved to your account and copied on this device. A backup file is a spare copy you keep yourself.'
       : 'Your trades and screenshots are stored in this browser only. Export a backup now and then, and to move to another phone or computer.';
@@ -1518,13 +1569,46 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     box.appendChild(reportCard('By tag', group(list, function (e) { return e.tags || []; }).sort(byNet), 'Tag your trades to see this.'));
     box.appendChild(reportCard('By side', group(list, function (e) { return e.side ? (e.side === 'long' ? 'Long' : 'Short') : ''; }).sort(byNet), 'Mark trades long or short to see this.'));
   }
+  function renderBacktest() {
+    var list = btList().sort(function (a, b) { return (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')) || a.created - b.created; });
+    $('btIntro').hidden = list.length > 0;
+    var w = list.filter(function (e) { return e.pnl > 0; }), l = list.filter(function (e) { return e.pnl < 0; });
+    var gw = w.reduce(function (a, e) { return a + e.pnl; }, 0), gl = -l.reduce(function (a, e) { return a + e.pnl; }, 0);
+    var net = round2(gw - gl), n = list.length, run = 0, peak = 0, dd = 0;
+    list.forEach(function (e) { run += e.pnl; if (run > peak) peak = run; if (peak - run > dd) dd = peak - run; });
+    var rs = list.filter(function (e) { return isFinite(e.r); }), avgR = rs.length ? rs.reduce(function (a, e) { return a + e.r; }, 0) / rs.length : null;
+    var pf = !n ? '—' : (gl > 0 ? (gw / gl).toFixed(2) : (gw > 0 ? '∞' : '—'));
+    var box = $('btKpis'); box.textContent = '';
+    [
+      ['Backtest profit', money(net, true), n + (n === 1 ? ' trade' : ' trades'), net >= 0 ? 'pos' : 'neg'],
+      ['Win rate', n ? pct1(w.length / n) : '—', w.length + (w.length === 1 ? ' win, ' : ' wins, ') + l.length + (l.length === 1 ? ' loss' : ' losses'), ''],
+      ['Profit factor', pf, 'Wins divided by losses', ''],
+      ['Expectancy', n ? money(net / n, true) : '—', avgR !== null ? 'Average ' + (avgR >= 0 ? '+' : '') + avgR.toFixed(2) + 'R per trade' : 'Add a stop to see R', n && net > 0 ? 'pos' : (n && net < 0 ? 'neg' : '')],
+      ['Max drawdown', n ? money(-round2(dd)) : '—', 'Biggest drop from a peak', dd > 0 ? 'neg' : ''],
+      ['Average win / loss', n ? money(w.length ? gw / w.length : 0) + ' / ' + money(l.length ? gl / l.length : 0) : '—', 'Per winning and losing trade', '']
+    ].forEach(function (it) {
+      var d = el('div', 'kpi'); d.appendChild(el('div', 'k', it[0])); d.appendChild(el('div', 'v ' + it[3], it[1])); d.appendChild(el('div', 'd', it[2])); box.appendChild(d);
+    });
+    $('btChartCard').hidden = !n; $('btKpis').hidden = !n; $('btList').parentNode.hidden = !n;
+    drawPeriod($('btChart'), $('btLegend'), list.map(function (e) { return { date: e.date, pnl: e.pnl }; }), 'b', 'No backtest trades yet.');
+    var rb = $('btReports'); rb.textContent = '';
+    if (n) {
+      var DN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], byNet = function (a, b) { return b.net - a.net; };
+      rb.appendChild(reportCard('By setup', group(list, function (e) { return e.setup; }).sort(byNet), 'Add a setup to see which one works.'));
+      rb.appendChild(reportCard('By hour of day', group(list, function (e) { return e.time && /^\d\d:/.test(e.time) ? e.time.slice(0, 2) + ':00' : ''; }).sort(function (a, b) { return a.k < b.k ? -1 : 1; }), 'Add a time to your trades to see the best hours.'));
+      rb.appendChild(reportCard('By weekday', group(list, function (e) { return DN[new Date(e.date + 'T12:00:00').getDay()]; }).sort(function (a, b) { return DN.indexOf(a.k) - DN.indexOf(b.k); })));
+      rb.appendChild(reportCard('By side', group(list, function (e) { return e.side ? (e.side === 'long' ? 'Long' : 'Short') : ''; }).sort(byNet), 'Mark trades long or short to see this.'));
+    }
+    var lb = $('btList'); lb.textContent = '';
+    var wrap = el('div', 'tlist'); list.slice().reverse().forEach(function (e) { wrap.appendChild(tradeCard(e)); }); lb.appendChild(wrap);
+  }
   function renderAll() {
     var m = calc();
-    $('welcome').hidden = Object.keys(entries).length > 0;
+    $('welcome').hidden = liveList().length > 0;
     $('welcomeHint').textContent = !sb
       ? 'Private by design. Everything you enter stays in this browser on this device. Nothing is sent to a server, and nobody else can see it.'
       : (user ? 'Your trades sync to your account. Sign in on any device to see them.' : 'Create a free account to see your trades on any device. Your data is private to your account.');
-    renderKpis(m); renderReady(m); renderDonuts(m); renderChart(m); renderBars(m); renderLimits(m); renderCal(m); renderJournal(m); renderReports(m); renderStat();
+    renderKpis(m); renderReady(m); renderDonuts(m); renderChart(m); renderBars(m); renderLimits(m); renderCal(m); renderJournal(m); renderReports(m); renderBacktest(); renderStat();
   }
   function setWarn(t) { $('warn').textContent = t || ''; }
 
@@ -1547,16 +1631,33 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     });
   }
   function eMsg(t, err) { var m = $('eMsg'); m.textContent = t || ''; m.className = 'msg' + (err ? ' err' : ''); }
-  function openEntry(id, date) {
+  function btCalc() {
+    var out = $('btOut');
+    var side = (document.querySelector('input[name="side"]:checked') || {}).value;
+    var ent = $('eEnt').value, ext = $('eExt').value, stop = $('eStop').value, qty = Number($('eQty').value) || 1, pv = CONTRACTS[$('eCv').value] ? CONTRACTS[$('eCv').value][1] : 20;
+    if (!side) { out.textContent = 'Pick Long or Short, then enter entry and exit. The profit fills in for you.'; return null; }
+    if (ent === '' || ext === '' || !isFinite(ent) || !isFinite(ext)) { out.textContent = 'Enter entry and exit price. The profit fills in for you.'; return null; }
+    var dir = side === 'long' ? 1 : -1, pts = round2((Number(ext) - Number(ent)) * dir), usd = round2(pts * pv * qty), r = null;
+    if (stop !== '' && isFinite(stop) && Number(stop) !== Number(ent)) r = round2(pts / Math.abs(Number(ent) - Number(stop)));
+    $('eAmt').value = Math.abs(usd); (usd < 0 ? $('sLoss') : $('sWin')).checked = true;
+    if (draft) draft.dirty = true;
+    out.textContent = (pts >= 0 ? '+' : '') + pts + ' points = ' + money(usd, true) + (r !== null ? '  ·  ' + (r >= 0 ? '+' : '') + r + 'R' : '');
+    return { pts: pts, usd: usd, r: r };
+  }
+  function openEntry(id, date, bt) {
     var e = id ? entries[id] : null;
+    var isBt = e ? !!e.bt : !!bt;
     fillLists();
-    draft = { id: e ? e.id : uid(), isNew: !e, images: e ? e.images.slice() : [], added: [], removed: [], dirty: false };
-    $('entryTitle').textContent = e ? 'Edit trade' : 'New trade';
+    $('btBox').hidden = !isBt;
+    if (isBt && !$('eCv').options.length) Object.keys(CONTRACTS).forEach(function (k) { var o = el('option', null, CONTRACTS[k][0]); o.value = k; $('eCv').appendChild(o); });
+    if (isBt) { $('eCv').value = e && e.cv ? e.cv : 'NQ'; $('eQty').value = e && e.qty ? e.qty : 1; $('eEnt').value = e && e.ent !== undefined ? e.ent : ''; $('eExt').value = e && e.ext !== undefined ? e.ext : ''; $('eStop').value = e && e.stop !== undefined ? e.stop : ''; $('btOut').textContent = 'Pick Long or Short, then enter entry and exit. The profit fills in for you.'; }
+    draft = { bt: isBt, id: e ? e.id : uid(), isNew: !e, images: e ? e.images.slice() : [], added: [], removed: [], dirty: false };
+    $('entryTitle').textContent = (e ? 'Edit ' : 'New ') + (isBt ? 'backtest trade' : 'trade');
     $('entryDel').hidden = !e;
     $('entrySave').textContent = e ? 'Save changes' : 'Save trade';
     $('eDate').value = e ? e.date : (date || todayStr());
     $('eTime').value = e ? (e.time || '') : '';
-    $('eSymbol').value = e ? e.symbol : (lastSymbol() || 'XAUUSD');
+    $('eSymbol').value = e ? e.symbol : (isBt ? 'NQ' : (lastSymbol() || 'XAUUSD'));
     (document.querySelector('input[name="side"][value="' + (e ? e.side : '') + '"]') || $('sdNone')).checked = true;
     $('eAmt').value = e ? Math.abs(e.pnl) : '';
     (e && e.pnl < 0 ? $('sLoss') : $('sWin')).checked = true;
@@ -1569,7 +1670,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     if (!$('entryDlg').open) $('entryDlg').showModal();
   }
   function lastSymbol() {
-    var list = Object.values(entries).sort(function (a, b) { return b.created - a.created; });
+    var list = liveList().sort(function (a, b) { return b.created - a.created; });
     return list.length ? list[0].symbol : '';
   }
   function renderShots() {
@@ -1650,6 +1751,14 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
       images: draft.images.slice(),
       created: old ? old.created : Date.now(), updated: Date.now()
     };
+    if (draft.bt) {
+      e.bt = 1; e.cv = $('eCv').value; e.qty = Number($('eQty').value) || 1;
+      var calcd = btCalc();
+      ['eEnt:ent', 'eExt:ext', 'eStop:stop'].forEach(function (k) { var p = k.split(':'), v = $(p[0]).value; if (v !== '' && isFinite(v)) e[p[1]] = Number(v); });
+      if (calcd && calcd.r !== null) e.r = calcd.r;
+      var sg2 = document.querySelector('input[name="sign"]:checked').value === '-1' ? -1 : 1;
+      e.pnl = round2(sg2 * Math.abs(Number($('eAmt').value)));
+    }
     try {
       await dbPut('entries', e);
     } catch (err) {
@@ -1667,7 +1776,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     }
     await closeEntry(true);
     renderAll();
-    toast('Saved ' + money(e.pnl, true) + ' on ' + shortDate(e.date));
+    toast((e.bt ? 'Saved backtest trade ' : 'Saved ') + money(e.pnl, true) + ' on ' + shortDate(e.date));
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
   }
   async function deleteEntry() {
@@ -1824,7 +1933,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
   }
   function cleanEntry(e) {
     if (!e || typeof e.id !== 'string' || !isDate(e.date) || !isFinite(e.pnl)) return null;
-    return {
+    var o = {
       id: e.id.slice(0, 60), date: e.date, time: typeof e.time === 'string' ? e.time.slice(0, 5) : '',
       symbol: typeof e.symbol === 'string' ? e.symbol.slice(0, 16) : '', side: e.side === 'long' || e.side === 'short' ? e.side : '',
       pnl: round2(Number(e.pnl)), setup: typeof e.setup === 'string' ? e.setup.slice(0, 60) : '',
@@ -1834,6 +1943,12 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
       images: Array.isArray(e.images) ? e.images.filter(function (t) { return typeof t === 'string'; }).slice(0, 12) : [],
       created: isFinite(e.created) ? Number(e.created) : Date.now(), updated: isFinite(e.updated) ? Number(e.updated) : Date.now()
     };
+    if (e.bt) {
+      o.bt = 1;
+      ['ent', 'ext', 'stop', 'qty', 'r'].forEach(function (k) { if (e[k] !== undefined && e[k] !== '' && e[k] !== null && isFinite(e[k])) o[k] = Number(e[k]); });
+      if (typeof e.cv === 'string' && CONTRACTS[e.cv]) o.cv = e.cv;
+    }
+    return o;
   }
   async function importBackup(file) {
     var d;
@@ -1869,7 +1984,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
   function csvCell(v) { v = String(v == null ? '' : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function exportCsv() {
     var rows = [['date', 'time', 'symbol', 'side', 'pnl', 'setup', 'rating', 'tags', 'notes', 'screenshots']];
-    Object.values(entries).sort(function (a, b) { return (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')); }).forEach(function (e) {
+    liveList().sort(function (a, b) { return (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')); }).forEach(function (e) {
       rows.push([e.date, e.time, e.symbol, e.side, e.pnl, e.setup, e.rating || '', (e.tags || []).join('; '), e.notes, (e.images || []).length]);
     });
     download(rows.map(function (r) { return r.map(csvCell).join(','); }).join('\n'), 'tradenest-trades-' + todayStr() + '.csv', 'text/csv');
@@ -1886,6 +2001,8 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     var cur = curView();
     VIEWS.forEach(function (v) { $('v-' + v.id).hidden = v.id !== cur; });
     $('rangeBox').hidden = !(cur === 'dashboard' || cur === 'reports');
+    $('newBtn').textContent = cur === 'backtest' ? 'Add backtest' : 'New trade';
+    $('sideNew').querySelector('.nl').textContent = cur === 'backtest' ? 'Add backtest' : 'Add trade';
     var vw = $('v-' + cur);
     vw.classList.remove('enter'); void vw.offsetWidth; vw.classList.add('enter');
     if (cur === 'dashboard') Array.prototype.forEach.call(document.querySelectorAll('#kpis .v[data-to]'), function (n) { countUp(n, Number(n.dataset.to)); });
@@ -1940,12 +2057,15 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     $('rTo').addEventListener('change', function () { setRange('custom', undefined, this.value); });
     $('cmTotal').addEventListener('click', function () { setChartMode('total'); });
     $('cmPeriod').addEventListener('click', function () { setChartMode('period'); });
-    $('sideNew').addEventListener('click', function () { openEntry(null, null); });
+    $('sideNew').addEventListener('click', function () { openEntry(null, null, curView() === 'backtest'); });
+    $('btFirst').addEventListener('click', function () { openEntry(null, null, true); });
+    ['eCv', 'eQty', 'eEnt', 'eExt', 'eStop'].forEach(function (id) { $(id).addEventListener('input', btCalc); });
+    document.querySelectorAll('input[name="side"]').forEach(function (r) { r.addEventListener('change', function () { if (!$('btBox').hidden) btCalc(); }); });
     var wasRail = false; try { wasRail = localStorage.getItem('tn-rail') === '1'; } catch (e) {}
     setRail(wasRail, false);
     $('railBtn').addEventListener('click', function () { setRail(!document.querySelector('.app').classList.contains('rail'), true); });
     $('welcomeNew').addEventListener('click', function () { openEntry(null, null); });
-    $('newBtn').addEventListener('click', function () { openEntry(null, jf.date && curView() === 'journal' ? jf.date : null); });
+    $('newBtn').addEventListener('click', function () { openEntry(null, jf.date && curView() === 'journal' ? jf.date : null, curView() === 'backtest'); });
     $('entryForm').addEventListener('submit', saveEntry);
     $('entryForm').addEventListener('input', function () { if (draft) draft.dirty = true; });
     $('entryForm').addEventListener('change', function () { if (draft) draft.dirty = true; });
@@ -2315,7 +2435,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     var t = syncState === 'syncing' ? 'Syncing…'
       : syncState === 'error' ? 'Not synced'
       : syncState === 'offline' ? 'Offline'
-      : (lastSync ? 'Synced ' + agoText(lastSync) : 'Synced');
+      : (lastSync ? 'Synced ' + agoText(lastSync) : 'Signed in');
     wrap.appendChild(document.createTextNode(t));
     if (syncState === 'error') wrap.title = syncErr;
     box.appendChild(wrap);
