@@ -428,6 +428,22 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- collapsible menu (desktop) ---------- */
+.railbtn { display: none; margin-left: auto; width: 32px; height: 32px; flex: none; place-items: center; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); color: var(--muted); cursor: pointer; transition: background .2s, color .2s, transform .3s var(--ease); }
+.railbtn:hover { color: var(--fg); background: color-mix(in srgb, var(--accent) 12%, var(--surface-2)); }
+.railbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (min-width: 900px) {
+  .railbtn { display: grid; }
+  .app { transition: grid-template-columns .32s var(--ease); }
+  .app.rail { grid-template-columns: 76px minmax(0, 1fr); }
+  .app.rail .railbtn { transform: rotate(180deg); }
+  .app.rail .side { padding: 14px 10px; }
+  .app.rail .brand { flex-direction: column; gap: 12px; }
+  .app.rail .bname, .app.rail .nav .nl { display: none; }
+  .app.rail .nav a { justify-content: center; padding: 11px 0; }
+  .app.rail .side .nav a.on::before { left: -10px; }
+}
 </style>
 </head>
 <body>
@@ -435,7 +451,10 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
   <aside class="side">
     <div class="brand">
       <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 4 7-8"/></svg></span>
-      <div><b>TradeNest</b><small>Trading journal</small></div>
+      <div class="bname"><b>TradeNest</b><small>Trading journal</small></div>
+      <button type="button" class="railbtn" id="railBtn" aria-expanded="true" aria-label="Make the menu smaller" title="Make the menu smaller">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
     </div>
     <nav class="nav" id="navSide" aria-label="Sections"></nav>
   </aside>
@@ -1664,13 +1683,24 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
       VIEWS.forEach(function (v) {
         var a = el('a'); a.href = '#' + v.id; a.setAttribute('data-v', v.id);
         a.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true">' + v.icon + '</svg>');
-        a.appendChild(document.createTextNode(v.label));
+        a.appendChild(el('span', 'nl', v.label));
+        a.title = v.label;
         $(id).appendChild(a); navLinks.push(a);
       });
     });
   }
 
+  function setRail(on, save) {
+    var app = document.querySelector('.app'), b = $('railBtn');
+    app.classList.toggle('rail', on);
+    var t = on ? 'Make the menu bigger' : 'Make the menu smaller';
+    b.setAttribute('aria-expanded', String(!on)); b.setAttribute('aria-label', t); b.title = t;
+    if (save) { try { localStorage.setItem('tn-rail', on ? '1' : '0'); } catch (e) {} }
+  }
   function wire() {
+    var wasRail = false; try { wasRail = localStorage.getItem('tn-rail') === '1'; } catch (e) {}
+    setRail(wasRail, false);
+    $('railBtn').addEventListener('click', function () { setRail(!document.querySelector('.app').classList.contains('rail'), true); });
     $('welcomeNew').addEventListener('click', function () { openEntry(null, null); });
     $('newBtn').addEventListener('click', function () { openEntry(null, jf.date && curView() === 'journal' ? jf.date : null); });
     $('entryForm').addEventListener('submit', saveEntry);
