@@ -551,6 +551,9 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
 .rplog .row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
 .rplog .row:first-child { border-top: 0; }
 @media (min-width: 900px) { .rpb { grid-template-columns: minmax(0, 1fr); } }
+.dlform { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 12px; align-items: end; margin-top: 12px; }
+.dlform label { color: var(--fg); }
+.dlform input, .dlform select { padding: 9px 11px; }
 </style>
 </head>
 <body>
@@ -667,6 +670,27 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
           <button type="button" class="btn" id="mdDemo">Try demo data</button>
         </div>
         <p class="msg" id="mdMsg" role="status"></p>
+        <details class="howto" id="dlBox">
+          <summary>Download free data</summary>
+          <div class="dlform">
+            <label for="dlSrc">Source
+              <select id="dlSrc">
+                <option value="td">Gold, forex, QQQ and stocks (Twelve Data, free key)</option>
+                <option value="bn">Crypto (Binance, no key)</option>
+              </select>
+            </label>
+            <label for="dlKey" id="dlKeyL">Twelve Data API key
+              <input type="password" id="dlKey" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste your free key">
+            </label>
+            <label for="dlSym">Symbol<input type="text" id="dlSym" list="dlSyms" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
+            <datalist id="dlSyms"></datalist>
+            <label for="dlTf">Candle size<select id="dlTf"></select></label>
+            <label for="dlN">How much<select id="dlN"></select></label>
+            <button type="button" class="primary" id="dlGo">Download</button>
+          </div>
+          <p class="hint" id="dlHelp"></p>
+          <p class="msg" id="dlMsg" role="status"></p>
+        </details>
         <details class="howto">
           <summary>Where do I get real NQ data?</summary>
           <ul>
@@ -960,7 +984,8 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
 <script>
 (function () {
   'use strict';
-  var CONTRACTS = { NQ: ['NQ  ·  $20 per point', 20], MNQ: ['MNQ  ·  $2 per point', 2], ES: ['ES  ·  $50 per point', 50], MES: ['MES  ·  $5 per point', 5], GC: ['GC  ·  $100 per point', 100], MGC: ['MGC  ·  $10 per point', 10] };
+  var CONTRACTS = { NQ: ['NQ  ·  $20 per point', 20], MNQ: ['MNQ  ·  $2 per point', 2], ES: ['ES  ·  $50 per point', 50], MES: ['MES  ·  $5 per point', 5], GC: ['GC  ·  $100 per point', 100], MGC: ['MGC  ·  $10 per point', 10],
+    XAU: ['Gold spot, 1 lot (100 oz)  ·  $100 per $1', 100], XAU1: ['Gold spot, 0.01 lot  ·  $1 per $1', 1], UNIT: ['1 share or coin  ·  $1 per $1', 1] };
   var DEF = { startProfit: 0, priorBest: 0, priorWins: 0, buffer: 0, minPayout: 0, winMin: 200, winsNeeded: 5, limitPct: 40, dailyTarget: 200, stopLoss: 100 };
   var FIELDS = [
     ['startProfit', 'Profit before tracking', 'Total profit you already had when you started using this journal'],
@@ -1727,14 +1752,20 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
       else ci = { t: 0, t2: -1, o: 1, h: 2, l: 3, c: 4 };
     }
     if (ci.o < 0 || ci.h < 0 || ci.l < 0 || ci.c < 0) throw new Error('Could not find open, high, low and close columns.');
-    var rows = [], bad = 0;
+    var rows = [], bad = 0, dec = 0;
     for (i = hdrAt + 1; i < lines.length; i++) {
       var f2 = split(lines[i]);
       var t = parseTime(f2[ci.t], ci.t2 >= 0 ? f2[ci.t2] : null);
       var o = parseFloat(f2[ci.o]), h = parseFloat(f2[ci.h]), l = parseFloat(f2[ci.l]), c = parseFloat(f2[ci.c]);
       if (!isFinite(t) || !isFinite(o) || !isFinite(h) || !isFinite(l) || !isFinite(c) || h < l) { bad++; continue; }
       rows.push([t, o, h, l, c]);
+      if (rows.length < 2000) dec = Math.max(dec, decimalsOf(f2[ci.c]));
     }
+    return packCandles(rows, bad, dec);
+  }
+  function decimalsOf(str) { var m = /\.(\d+)/.exec(String(str)); return m ? Math.min(5, m[1].replace(/0+$/, '').length) : 0; }
+  function packCandles(rows, bad, dec) {
+    var i;
     if (rows.length < 20) throw new Error('Could not read enough candles. Check that the file has time, open, high, low and close.');
     rows.sort(function (a, b) { return a[0] - b[0]; });
     var out = [rows[0]];
@@ -1744,7 +1775,7 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
     var diffs = []; for (i = 1; i < Math.min(n, 800); i++) { var df = (d.t[i] - d.t[i - 1]) / 60000; if (df > 0 && df <= 1440) diffs.push(df); }
     diffs.sort(function (a, b) { return a - b; });
     var med = diffs.length ? diffs[Math.floor(diffs.length / 2)] : 1, base = [1, 2, 3, 5, 10, 15, 30, 60, 120, 240, 1440].reduce(function (p, q) { return Math.abs(q - med) < Math.abs(p - med) ? q : p; });
-    d.n = n; d.baseMin = base; d.skipped = bad;
+    d.n = n; d.baseMin = base; d.skipped = bad; d.dec = Math.max(2, dec || 0);
     return d;
   }
   function fmtDay(t) { return new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
@@ -1765,7 +1796,7 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
     try {
       var d = parseCandles(await file.text());
       var guess = (/\b(mnq|nq|mes|es|mgc|gc|ym|rty)\b/i.exec(file.name.replace(/[_.-]/g, ' ')) || [])[1];
-      var meta = { id: uid(), name: file.name.replace(/\.[^.]+$/, '').slice(0, 60), symbol: (guess || 'NQ').toUpperCase(), baseMin: d.baseMin, n: d.n, from: d.t[0], to: d.t[d.n - 1], demo: false };
+      var meta = { id: uid(), name: file.name.replace(/\.[^.]+$/, '').slice(0, 60), symbol: (guess || 'NQ').toUpperCase(), baseMin: d.baseMin, n: d.n, from: d.t[0], to: d.t[d.n - 1], demo: false, dec: d.dec, cv: CONTRACTS[(guess || 'NQ').toUpperCase()] ? (guess || 'NQ').toUpperCase() : 'UNIT' };
       await saveDataset(meta, d);
       mdMsg('Loaded ' + d.n.toLocaleString('en-US') + ' candles (' + tfLabel(d.baseMin) + ')' + (d.skipped ? '. Skipped ' + d.skipped + ' unreadable rows.' : '.'));
     } catch (err) { mdMsg(err && err.message ? err.message : 'Could not read that file.', true); }
@@ -1791,7 +1822,7 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
   }
   async function addDemo() {
     var d = demoCandles();
-    await saveDataset({ id: uid(), name: 'Demo NQ (made-up prices)', symbol: 'NQ', baseMin: 1, n: d.n, from: d.t[0], to: d.t[d.n - 1], demo: true }, d);
+    await saveDataset({ id: uid(), name: 'Demo NQ (made-up prices)', symbol: 'NQ', baseMin: 1, n: d.n, from: d.t[0], to: d.t[d.n - 1], demo: true, dec: 2, cv: 'NQ' }, d);
     mdMsg('Demo data added. These prices are made up, only for learning the tool. Import real data to backtest properly.');
   }
   async function deleteDataset(id) {
@@ -1816,6 +1847,88 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
       var rm = el('button', 'btn small danger', 'Remove'); rm.type = 'button'; rm.addEventListener('click', function () { deleteDataset(d.id); });
       bt.appendChild(go); bt.appendChild(rm); row.appendChild(bt); box.appendChild(row);
     });
+  }
+
+
+  /* ---------- free data downloader ---------- */
+  var DL = {
+    td: {
+      key: true, syms: ['XAU/USD', 'QQQ', 'SPY', 'EUR/USD', 'GBP/USD', 'USD/JPY', 'AAPL', 'NVDA', 'TSLA'], def: 'XAU/USD',
+      tfs: [['5min', '5 minute'], ['1min', '1 minute'], ['15min', '15 minute'], ['30min', '30 minute'], ['1h', '1 hour']],
+      amt: [[5000, 'About 5,000 candles (1 download)'], [10000, 'About 10,000 candles (2 downloads)'], [20000, 'About 20,000 candles (4 downloads)']],
+      help: 'Get a free key at twelvedata.com (sign up, then copy your API key). The key stays on this device and is sent only to Twelve Data. The free plan allows about 8 downloads a minute, so bigger requests wait a few seconds between parts. QQQ follows the Nasdaq-100 and trades 09:30 to 16:00 New York time. Gold and forex run all day.'
+    },
+    bn: {
+      key: false, syms: ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'BNBUSDT', 'XRPUSDT'], def: 'BTCUSDT',
+      tfs: [['5m', '5 minute'], ['1m', '1 minute'], ['15m', '15 minute'], ['1h', '1 hour']],
+      amt: [[7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 90 days']],
+      help: 'No sign-up and no key. Real Binance prices for crypto. Crypto trades all day and night. Times are shown in New York time.'
+    }
+  };
+  function dlFill() {
+    var c = DL[$('dlSrc').value];
+    $('dlKeyL').hidden = !c.key;
+    var dl = $('dlSyms'); dl.textContent = ''; c.syms.forEach(function (x) { var o = el('option'); o.value = x; dl.appendChild(o); });
+    $('dlSym').value = c.def;
+    var tf = $('dlTf'); tf.textContent = ''; c.tfs.forEach(function (x) { var o = el('option', null, x[1]); o.value = x[0]; tf.appendChild(o); });
+    var n = $('dlN'); n.textContent = ''; c.amt.forEach(function (x) { var o = el('option', null, x[1]); o.value = x[0]; n.appendChild(o); });
+    $('dlHelp').textContent = c.help;
+  }
+  function dlMsg(t, err) { var m = $('dlMsg'); m.textContent = t || ''; m.className = 'msg' + (err ? ' err' : ''); }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function minutesOf(itv) { var m = /^(\d+)(min|m|h)$/.exec(itv); return m ? (+m[1]) * (m[2] === 'h' ? 60 : 1) : 1; }
+  async function getJson(url) {
+    var res;
+    try { res = await fetch(url); } catch (e) { throw new Error('Could not reach the data service. Check your internet, or try again in a minute.'); }
+    var j = null; try { j = await res.json(); } catch (e) { /* not json */ }
+    if (!res.ok && !j) throw new Error('The data service answered with an error (' + res.status + ').');
+    return j;
+  }
+  async function fetchBinance(sym, itv, days) {
+    var now = Date.now(), t = now - days * 86400000, rows = [], dec = 0, pages = 0;
+    while (t < now && pages < 400) {
+      var a = await getJson('https://data-api.binance.vision/api/v3/klines?symbol=' + encodeURIComponent(sym) + '&interval=' + itv + '&startTime=' + t + '&limit=1000');
+      if (!Array.isArray(a)) throw new Error((a && a.msg) || 'Binance did not accept that symbol.');
+      if (!a.length) break;
+      a.forEach(function (r) { rows.push([nyWall(r[0]), parseFloat(r[1]), parseFloat(r[2]), parseFloat(r[3]), parseFloat(r[4])]); if (rows.length < 2000) dec = Math.max(dec, decimalsOf(r[4])); });
+      t = a[a.length - 1][0] + 1; pages++;
+      dlMsg('Downloading… ' + rows.length.toLocaleString('en-US') + ' candles');
+      if (a.length < 1000) break;
+    }
+    return { rows: rows, dec: dec };
+  }
+  function fmtIso(ms) { var d = new Date(ms); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ':' + pad(d.getUTCSeconds()); }
+  async function fetchTwelve(key, sym, itv, want) {
+    var rows = [], dec = 0, end = '', pages = Math.ceil(want / 5000), delay = window.__tnDelay != null ? window.__tnDelay : 8000;
+    for (var pg = 0; pg < pages; pg++) {
+      var j = await getJson('https://api.twelvedata.com/time_series?symbol=' + encodeURIComponent(sym) + '&interval=' + itv + '&outputsize=5000&order=desc&timezone=America%2FNew_York&apikey=' + encodeURIComponent(key) + (end ? '&end_date=' + encodeURIComponent(end) : ''));
+      if (!j || j.status === 'error' || j.code >= 400 || !Array.isArray(j.values)) throw new Error((j && j.message) ? String(j.message).slice(0, 220) : 'Twelve Data did not return candles.');
+      if (!j.values.length) break;
+      j.values.forEach(function (v) {
+        var t = parseTime(v.datetime), o = parseFloat(v.open), h = parseFloat(v.high), l = parseFloat(v.low), c = parseFloat(v.close);
+        if (isFinite(t) && isFinite(o) && isFinite(h) && isFinite(l) && isFinite(c)) { rows.push([t, o, h, l, c]); if (rows.length < 2000) dec = Math.max(dec, decimalsOf(v.close)); }
+      });
+      dlMsg('Downloading… ' + rows.length.toLocaleString('en-US') + ' candles');
+      if (j.values.length < 5000) break;
+      end = fmtIso(parseTime(j.values[j.values.length - 1].datetime) - 1000);
+      if (pg < pages - 1) { dlMsg('Downloading… ' + rows.length.toLocaleString('en-US') + ' candles. Waiting a few seconds for the free-plan limit…'); await sleep(delay); }
+    }
+    return { rows: rows, dec: dec };
+  }
+  async function runDownload() {
+    var src = $('dlSrc').value, sym = $('dlSym').value.trim().toUpperCase().replace(/\s+/g, ''), itv = $('dlTf').value, amt = Number($('dlN').value), key = $('dlKey').value.trim();
+    if (!sym) { dlMsg('Type a symbol.', true); return; }
+    if (DL[src].key && !key) { dlMsg('Paste your Twelve Data key first. It is free at twelvedata.com.', true); return; }
+    if (DL[src].key) { try { localStorage.setItem('tn-td-key', key); } catch (e) {} }
+    $('dlGo').disabled = true; dlMsg('Downloading…');
+    try {
+      var r = src === 'bn' ? await fetchBinance(sym, itv, amt) : await fetchTwelve(key, sym, itv, amt);
+      var d = packCandles(r.rows, 0, r.dec), plain = sym.replace(/[^A-Z0-9]/g, '');
+      var name = plain + ' ' + tfLabel(minutesOf(itv)) + ' (' + (src === 'bn' ? 'Binance' : 'Twelve Data') + ')';
+      await saveDataset({ id: uid(), name: name, symbol: plain, baseMin: d.baseMin, n: d.n, from: d.t[0], to: d.t[d.n - 1], demo: false, dec: d.dec, cv: /^XAU/.test(plain) ? 'XAU' : (CONTRACTS[plain] ? plain : 'UNIT') }, d);
+      dlMsg('Done. Added ' + d.n.toLocaleString('en-US') + ' candles. Tap Replay above to trade them.');
+    } catch (err) { dlMsg(err && err.message ? err.message : 'The download failed.', true); }
+    $('dlGo').disabled = false;
   }
 
   /* replay engine */
@@ -1871,7 +1984,7 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
     g.font = '11px Inter, system-ui, sans-serif'; g.textBaseline = 'middle';
     for (var v = Math.ceil(lo / step) * step; v <= hi; v += step) {
       g.strokeStyle = line; g.lineWidth = 1; g.beginPath(); g.moveTo(L, Y(v) + .5); g.lineTo(L + cw, Y(v) + .5); g.stroke();
-      g.fillStyle = mut; g.textAlign = 'left'; g.fillText(v.toLocaleString('en-US', { maximumFractionDigits: 2 }), L + cw + 6, Y(v));
+      g.fillStyle = mut; g.textAlign = 'left'; g.fillText(v.toLocaleString('en-US', { maximumFractionDigits: rp.dec }), L + cw + 6, Y(v));
     }
     g.textBaseline = 'alphabetic'; g.textAlign = 'center';
     var every = Math.max(1, Math.round(bars.length / 6)), prevDay = '';
@@ -1891,7 +2004,7 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
       var yy = Y(price); g.fillStyle = color; g.fillRect(L + cw + 2, yy - 9, R - 2, 18);
       g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '600 11px Inter, system-ui, sans-serif'; g.fillText(text, L + cw + 6, yy);
     };
-    tag(lastB.c, lastB.c >= lastB.o ? up : dn, lastB.c.toLocaleString('en-US', { maximumFractionDigits: 2 }));
+    tag(lastB.c, lastB.c >= lastB.o ? up : dn, lastB.c.toLocaleString('en-US', { maximumFractionDigits: rp.dec }));
     var hline = function (price, color, dash, label) {
       g.strokeStyle = color; g.lineWidth = 1.5; g.setLineDash(dash); g.beginPath(); g.moveTo(L, Y(price) + .5); g.lineTo(L + cw, Y(price) + .5); g.stroke(); g.setLineDash([]);
       g.fillStyle = color; g.font = '600 11px Inter, system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText(label, L + 6, Y(price) - 3);
@@ -1945,7 +2058,7 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
   function rpPlace(side) {
     if (rp.pos) return;
     var ds = rp.ds, px = ds.c[rp.cur], qty = Math.max(1, Math.round(Number($('rpQty').value) || 1)), sp = Number($('rpStop').value) || 0, tp = Number($('rpTgt').value) || 0, dir = side === 'long' ? 1 : -1;
-    var r4 = function (v) { return Math.round(v * 4) / 4; };
+    var r4 = function (v) { return +v.toFixed(rp.dec); };
     rp.pos = { side: side, entry: px, idx: rp.cur, qty: qty, cv: $('rpCv').value, risk: sp > 0 ? sp : null, stop: sp > 0 ? r4(px - dir * sp) : null, stopInit: sp > 0 ? r4(px - dir * sp) : null, tgt: tp > 0 ? r4(px + dir * tp) : null, comm: Math.max(0, Number($('rpComm').value) || 0) };
     rp.marks.push({ idx: rp.cur, price: px, kind: 'in', side: side });
     rpDraw();
@@ -2015,7 +2128,7 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
     var meta = datasets.filter(function (d) { return d.id === id; })[0]; if (!meta) return;
     var rec = await dbGet('data', id);
     if (!rec) { mdMsg('That data could not be loaded. Import it again.', true); return; }
-    rp = { meta: meta, ds: { t: rec.t, o: rec.o, h: rec.h, l: rec.l, c: rec.c, baseMin: meta.baseMin, symbol: meta.symbol }, tf: meta.baseMin, cur: 1, n: 80, pos: null, marks: [], trades: [], timer: 0 };
+    rp = { meta: meta, ds: { t: rec.t, o: rec.o, h: rec.h, l: rec.l, c: rec.c, baseMin: meta.baseMin, symbol: meta.symbol }, tf: meta.baseMin, dec: meta.dec || 2, cur: 1, n: 80, pos: null, marks: [], trades: [], timer: 0 };
     rpBuildDays(); rpBuildAgg();
     $('rpTitle').textContent = 'Replay · ' + meta.symbol + (meta.demo ? ' (made-up demo prices)' : '');
     var tf = $('rpTf'); tf.textContent = '';
@@ -2023,7 +2136,7 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
     tf.value = String([5, 15, 3, 1].filter(function (m) { return m >= meta.baseMin && m % meta.baseMin === 0; })[0] || meta.baseMin);
     rp.tf = Number(tf.value) || meta.baseMin; rpBuildAgg();
     var cv = $('rpCv'); if (!cv.options.length) Object.keys(CONTRACTS).forEach(function (k) { var o = el('option', null, CONTRACTS[k][0]); o.value = k; cv.appendChild(o); });
-    cv.value = CONTRACTS[meta.symbol] ? meta.symbol : 'NQ';
+    cv.value = meta.cv && CONTRACTS[meta.cv] ? meta.cv : (CONTRACTS[meta.symbol] ? meta.symbol : 'NQ');
     $('rpDate').min = rp.days[0].date; $('rpDate').max = rp.days[rp.days.length - 1].date;
     $('rpLog').textContent = '';
     if (!$('rpDlg').open) $('rpDlg').showModal();
@@ -2040,6 +2153,8 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
   function wireReplay() {
     $('mdFile').addEventListener('change', function () { importCandles(this.files && this.files[0]); });
     $('mdDemo').addEventListener('click', addDemo);
+    $('dlSrc').addEventListener('change', dlFill); $('dlGo').addEventListener('click', runDownload); dlFill();
+    try { $('dlKey').value = localStorage.getItem('tn-td-key') || ''; } catch (e) {}
     $('rpX').addEventListener('click', closeReplay);
     $('rpDlg').addEventListener('cancel', function (ev) { ev.preventDefault(); closeReplay(); });
     $('rpStep').addEventListener('click', function () { rpPause(); rpAdvanceTo(rp.cur + 1); });
