@@ -109,7 +109,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .tabs {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 4px;
   background: var(--surface); border-top: 1px solid var(--line);
   padding: 6px max(12px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
 }
@@ -1199,6 +1199,7 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
   ];
   var TAGS = ['Followed plan', 'Great patience', 'FOMO', 'Revenge trade', 'Moved stop', 'Overtraded', 'Early exit', 'Late entry'];
   var COLORS = [['#ff4d5e', 'Red'], ['#ffd23f', 'Yellow'], ['#2fdc84', 'Green'], ['#4da3ff', 'Blue'], ['#ffffff', 'White']];
+  var SHOW_BACKTEST = false; /* set to true to bring the Backtest tab back */
   var VIEWS = [
     { id: 'dashboard', label: 'Dashboard', sub: 'Payout readiness at a glance', icon: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>' },
     { id: 'journal', label: 'Journal', sub: 'Every trade, with notes and screenshots', icon: '<path d="M5 6h14M5 12h14M5 18h9"/>' },
@@ -1890,7 +1891,7 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
       var b = el('button', null, x[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(repSrc === x[0]));
       b.addEventListener('click', function () { repSrc = x[0]; renderReports(calc()); }); sw.appendChild(b);
     });
-    var top = el('div'); top.style.gridColumn = '1 / -1'; top.appendChild(sw); box.appendChild(top);
+    if (SHOW_BACKTEST) { var top = el('div'); top.style.gridColumn = '1 / -1'; top.appendChild(sw); box.appendChild(top); } else { bt = false; repSrc = 'live'; list = m.rg.list; }
     if (!list.length) { var c0 = el('section', 'card'); c0.appendChild(el('p', 'empty', bt ? 'No backtest trades in this date range. Run a session on the Backtest page.' : (range.k === 'all' ? 'Reports appear after you log your first trades.' : 'No trades in this date range. Change the dates at the top.'))); box.appendChild(c0); return; }
     var wd = group(list, function (e) { return DN[new Date(e.date + 'T12:00:00').getDay()]; }).sort(function (a, b) { return DN.indexOf(a.k) - DN.indexOf(b.k); });
     var hr = group(list, function (e) { return e.time && /^\d\d:/.test(e.time) ? e.time.slice(0, 2) + ':00' : ''; }).sort(function (a, b) { return a.k < b.k ? -1 : 1; });
@@ -3204,6 +3205,7 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
   function buildNav() {
     ['navSide', 'navTabs'].forEach(function (id) {
       VIEWS.forEach(function (v) {
+        if (v.id === 'backtest' && !SHOW_BACKTEST) return;
         var a = el('a'); a.href = '#' + v.id; a.setAttribute('data-v', v.id);
         a.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true">' + v.icon + '</svg>');
         a.appendChild(el('span', 'nl', v.label));
