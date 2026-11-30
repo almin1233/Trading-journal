@@ -541,6 +541,50 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
 .rpctl .btn, .rpctl .primary { flex: 1 1 90px; }
 .rptrade { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
 .rptrade input, .rptrade select { padding: 8px 10px; font-size: 15px; }
+.rphead { display: grid; gap: 2px; min-width: 0; }
+.rpsub { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rpmain { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1000px) { .rpmain { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; } }
+.rpleft { display: grid; gap: 10px; min-width: 0; }
+.rpright { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--surface); min-width: 0; }
+.rpright label { font-size: 12px; min-width: 0; }
+.rpright input:not([type=radio]):not([type=checkbox]), .rpright select { padding: 7px 9px; font-size: 14px; width: 100%; }
+.rp2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rpu { grid-template-columns: 1.3fr 1fr; }
+.rpchk { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+.rpgo { min-height: 46px; font-size: 15px; font-weight: 600; }
+.rpslide { width: 100%; accent-color: var(--accent); }
+.rptabs { display: flex; gap: 4px; align-items: center; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.rptabs [role=tab] { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px; color: var(--muted); font: 600 13px var(--font-body, inherit); cursor: pointer; white-space: nowrap; }
+.rptabs [role=tab][aria-selected=true] { color: var(--accent-text); border-bottom-color: var(--accent); }
+.rptabs #rpAllOut { margin-left: auto; flex: none; }
+.rppane { display: grid; gap: 0; font-size: 13px; font-variant-numeric: tabular-nums; min-height: 60px; }
+.rppos { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; padding: 9px 0; border-top: 1px solid var(--line); }
+.rppos:first-child { border-top: 0; }
+.rppos .pi { display: grid; gap: 2px; min-width: 0; }
+.rppos .pi span { color: var(--muted); font-size: 12px; }
+.rppos .pe { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.rppos .pe input { width: 84px; padding: 5px 7px; font-size: 13px; }
+.rppos .pe label { display: flex; gap: 4px; align-items: center; font-size: 11px; color: var(--muted); }
+.rpstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.rpstats div { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: grid; gap: 2px; }
+.rpstats span { font-size: 11px; color: var(--muted); }
+.rpstats b { font-size: 15px; }
+.chipsrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chipsrow button { border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
+.chipsrow button[aria-pressed=true] { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+.sescard { display: grid; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); }
+.sescard:first-child { border-top: 0; padding-top: 0; }
+.sesh { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: flex-start; }
+.sesh .si { display: grid; gap: 2px; min-width: 0; }
+.sesh .si b { overflow-wrap: anywhere; font-size: 15px; }
+.sesh .si span { color: var(--muted); font-size: 12px; }
+.sesstats { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.sesstats span em { font-style: normal; color: var(--muted); margin-right: 4px; }
+.stag { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 11px; font-weight: 600; margin-left: 8px; vertical-align: middle; }
+.srcsw { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 4px; }
+.srcsw button { background: var(--bg); color: var(--fg); border: 0; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+.srcsw button[aria-pressed=true] { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
 .rporders { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 .rporders .btn { min-height: 48px; font-size: 15px; }
 .btn.buy { color: var(--good); border-color: var(--good); background: var(--good-bg); }
@@ -661,6 +705,11 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     </section>
 
     <section class="view" id="v-backtest" aria-label="Backtest" hidden>
+      <section class="card" id="sesCard">
+        <div class="sesh"><h2>My sessions</h2><button type="button" class="primary" id="sesNew">New session</button></div>
+        <p class="hint">A session is one backtest run with its own data, dates and starting balance. Trades you close are saved to the session and to your backtest stats. Sessions stay on this device. The trades sync with your account.</p>
+        <div id="sesList"></div>
+      </section>
       <section class="card" id="mdCard">
         <h2>Market data and replay</h2>
         <p class="hint">Load real candles, jump to a past day and trade it one bar at a time. Future candles stay hidden. Every trade you close is logged below with a chart screenshot. Data stays on this device.</p>
@@ -841,45 +890,108 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
 <dialog id="rpDlg" class="wide" aria-labelledby="rpTitle">
   <div class="dlg rp">
     <div class="dlg-h">
-      <h2 id="rpTitle">Replay</h2>
+      <div class="rphead"><h2 id="rpTitle">Session</h2><span class="rpsub" id="rpSub"></span></div>
       <span class="rpclock" id="rpClock"></span>
       <button type="button" class="btn" id="rpX">Close</button>
     </div>
     <div class="rpb">
-      <div class="rptools">
-        <label for="rpTf">Chart<select id="rpTf"></select></label>
-        <label for="rpDate">Day<input type="date" id="rpDate"></label>
-        <label for="rpSpeed">Speed
-          <select id="rpSpeed"><option value="900">Slow</option><option value="350" selected>Normal</option><option value="110">Fast</option><option value="30">Very fast</option></select>
-        </label>
-        <div class="rpbtns">
-          <button type="button" class="btn small" id="rpDay">Random day</button>
-          <button type="button" class="btn small" id="rpZoomOut" aria-label="Show more candles">−</button>
-          <button type="button" class="btn small" id="rpZoomIn" aria-label="Show fewer candles">+</button>
+      <div class="rpmain">
+        <div class="rpleft">
+          <div class="rptools">
+            <label for="rpTf">Chart<select id="rpTf"></select></label>
+            <label for="rpSpeed">Speed
+              <select id="rpSpeed"><option value="900">Slow</option><option value="350" selected>Normal</option><option value="110">Fast</option><option value="30">Very fast</option></select>
+            </label>
+            <label for="rpStepN">Step size
+              <select id="rpStepN"><option value="1">1 candle</option><option value="5">5 candles</option><option value="10">10 candles</option><option value="30">30 candles</option><option value="60">60 candles</option></select>
+            </label>
+            <label for="rpDate">Go to day<input type="date" id="rpDate"></label>
+            <button type="button" class="btn small" id="rpGoto">Go</button>
+            <div class="rpbtns">
+              <button type="button" class="btn small" id="rpZoomOut" aria-label="Show more candles">−</button>
+              <button type="button" class="btn small" id="rpZoomIn" aria-label="Show fewer candles">+</button>
+            </div>
+          </div>
+          <div class="rpchartwrap"><canvas id="rpCanvas" role="img" aria-label="Price chart"></canvas></div>
+          <input type="range" id="rpSlide" class="rpslide" min="0" max="1" step="1" value="0" aria-label="Replay position. Drag right to move forward">
+          <div class="rpctl">
+            <button type="button" class="btn" id="rpStep">Step</button>
+            <button type="button" class="btn" id="rpNext">Next candle</button>
+            <button type="button" class="primary" id="rpPlay">Play</button>
+          </div>
+        </div>
+        <div class="rpright" id="rpOrderBox">
+          <fieldset class="seg" aria-label="Buy or sell">
+            <input type="radio" name="rpSide" id="rpBuyR" value="long" checked><label for="rpBuyR" class="w">Buy</label>
+            <input type="radio" name="rpSide" id="rpSellR" value="short"><label for="rpSellR" class="l">Sell</label>
+          </fieldset>
+          <div class="rp2">
+            <label for="rpType">Order<select id="rpType"><option value="market">Market</option><option value="limit">Limit</option><option value="stop">Stop</option></select></label>
+            <label for="rpPrice" id="rpPriceL" hidden>Price<input type="number" id="rpPrice" step="any" inputmode="decimal"></label>
+          </div>
+          <div class="rp2">
+            <label for="rpCv">Contract<select id="rpCv"></select></label>
+            <label for="rpSize">Size by<select id="rpSize"><option value="qty">Contracts</option><option value="risk">Risk, USD</option></select></label>
+          </div>
+          <label for="rpQty" id="rpQtyL">Contracts<input type="number" id="rpQty" min="1" step="1" value="1" inputmode="decimal"></label>
+          <div class="rp2 rpu">
+            <label for="rpSl">Stop loss<input type="number" id="rpSl" min="0" step="any" value="15" inputmode="decimal"></label>
+            <label for="rpSlU">Unit<select id="rpSlU"><option value="pts">Points</option><option value="price">Price</option><option value="usd">USD</option></select></label>
+            <label for="rpTp">Take profit<input type="number" id="rpTp" min="0" step="any" value="30" inputmode="decimal"></label>
+            <label for="rpTpU">Unit<select id="rpTpU"><option value="pts">Points</option><option value="price">Price</option><option value="usd">USD</option></select></label>
+          </div>
+          <div class="rp2">
+            <label for="rpTrail">Trailing stop, points<input type="number" id="rpTrail" min="0" step="any" placeholder="Off" inputmode="decimal"></label>
+            <label for="rpBe">Break-even after, points<input type="number" id="rpBe" min="0" step="any" placeholder="Off" inputmode="decimal"></label>
+          </div>
+          <label for="rpComm">Fees per contract<input type="number" id="rpComm" min="0" step="0.01" value="0" inputmode="decimal"></label>
+          <label class="rpchk" for="rpJournal"><input type="checkbox" id="rpJournal"> Open the journal when a trade closes</label>
+          <button type="button" class="btn buy rpgo" id="rpGo">Buy</button>
         </div>
       </div>
-      <div class="rpchartwrap"><canvas id="rpCanvas" role="img" aria-label="Price chart"></canvas></div>
-      <div class="rpctl">
-        <button type="button" class="btn" id="rpStep">+1 bar</button>
-        <button type="button" class="btn" id="rpNext">Next candle</button>
-        <button type="button" class="primary" id="rpPlay">Play</button>
-      </div>
-      <div class="rptrade">
-        <label for="rpCv">Contract<select id="rpCv"></select></label>
-        <label for="rpQty">Contracts<input type="number" id="rpQty" min="1" step="1" value="1" inputmode="numeric"></label>
-        <label for="rpStop">Stop, points<input type="number" id="rpStop" min="0" step="0.25" value="15" inputmode="decimal"></label>
-        <label for="rpTgt">Target, points<input type="number" id="rpTgt" min="0" step="0.25" value="30" inputmode="decimal"></label>
-        <label for="rpComm">Fees per contract<input type="number" id="rpComm" min="0" step="0.01" value="0" inputmode="decimal"></label>
-      </div>
-      <div class="rporders">
-        <button type="button" class="btn buy" id="rpBuy">Buy</button>
-        <button type="button" class="btn sell" id="rpSell">Sell</button>
-        <button type="button" class="btn" id="rpFlat">Close trade</button>
-      </div>
       <p class="msg" id="rpMsg" role="status"></p>
-      <div id="rpLog" class="rplog"></div>
+      <div class="rptabs" role="tablist" aria-label="Positions">
+        <button type="button" role="tab" data-tab="open" id="rpTabOpen">Open</button>
+        <button type="button" role="tab" data-tab="orders" id="rpTabOrders">Orders</button>
+        <button type="button" role="tab" data-tab="closed" id="rpTabClosed">Closed</button>
+        <button type="button" role="tab" data-tab="details" id="rpTabDetails">Details</button>
+        <button type="button" class="btn small" id="rpAllOut">Close all</button>
+      </div>
+      <div id="rpPane" class="rppane"></div>
     </div>
   </div>
+</dialog>
+
+<dialog id="sesDlg" aria-labelledby="sesTitle">
+  <form class="dlg" id="sesForm" novalidate>
+    <div class="dlg-h">
+      <h2 id="sesTitle">New backtesting session</h2>
+      <button type="button" class="btn" id="sesX">Close</button>
+    </div>
+    <div class="dlg-b">
+      <p class="hint" id="sesNoData" hidden>You need market data first. Close this, then import a CSV, download free data or add the demo data on the Backtest page.</p>
+      <label for="sName">Session name<input type="text" id="sName" maxlength="60" placeholder="NQ opening range, March 2024" autocomplete="off"></label>
+      <label for="sDesc">Description, optional<textarea id="sDesc" maxlength="400" rows="2" placeholder="What are you testing?"></textarea></label>
+      <label for="sStrat">Strategy, optional<input type="text" id="sStrat" list="setupList" maxlength="60" placeholder="London sweep, order block" autocomplete="off"></label>
+      <label for="sData">Market data<select id="sData"></select></label>
+      <div class="f2">
+        <label for="sFrom">Start date<input type="date" id="sFrom"></label>
+        <label for="sTo">End date<input type="date" id="sTo"></label>
+      </div>
+      <div>
+        <label for="sBal">Starting balance, USD<input type="number" id="sBal" min="100" step="100" value="50000" inputmode="decimal"></label>
+        <div class="chipsrow" id="sPresets"></div>
+      </div>
+      <p class="msg" id="sesMsg" role="alert"></p>
+    </div>
+    <div class="dlg-f">
+      <span></span>
+      <div class="right">
+        <button type="button" class="btn" id="sesCancel">Cancel</button>
+        <button type="submit" class="primary" id="sesSave">Start session</button>
+      </div>
+    </div>
+  </form>
 </dialog>
 
 <dialog id="annDlg" class="wide" aria-labelledby="annTitle">
@@ -1682,10 +1794,18 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
     });
     card.appendChild(t); return card;
   }
+  var repSrc = 'live';
   function renderReports(m) {
     var box = $('reportBox'); box.textContent = '';
-    var list = m.rg.list, DN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    if (!list.length) { var c0 = el('section', 'card'); c0.appendChild(el('p', 'empty', range.k === 'all' ? 'Reports appear after you log your first trades.' : 'No trades in this date range. Change the dates at the top.')); box.appendChild(c0); return; }
+    var bt = repSrc === 'bt';
+    var list = bt ? btList().filter(function (e) { return inRange(e.date, m.rg.b); }) : m.rg.list, DN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var sw = el('div', 'srcsw'); sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Trades to report on');
+    [['live', 'Live trades'], ['bt', 'Backtest trades']].forEach(function (x) {
+      var b = el('button', null, x[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(repSrc === x[0]));
+      b.addEventListener('click', function () { repSrc = x[0]; renderReports(calc()); }); sw.appendChild(b);
+    });
+    var top = el('div'); top.style.gridColumn = '1 / -1'; top.appendChild(sw); box.appendChild(top);
+    if (!list.length) { var c0 = el('section', 'card'); c0.appendChild(el('p', 'empty', bt ? 'No backtest trades in this date range. Run a session on the Backtest page.' : (range.k === 'all' ? 'Reports appear after you log your first trades.' : 'No trades in this date range. Change the dates at the top.'))); box.appendChild(c0); return; }
     var wd = group(list, function (e) { return DN[new Date(e.date + 'T12:00:00').getDay()]; }).sort(function (a, b) { return DN.indexOf(a.k) - DN.indexOf(b.k); });
     var hr = group(list, function (e) { return e.time && /^\d\d:/.test(e.time) ? e.time.slice(0, 2) + ':00' : ''; }).sort(function (a, b) { return a.k < b.k ? -1 : 1; });
     var byNet = function (a, b) { return b.net - a.net; };
@@ -1693,6 +1813,7 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
     box.appendChild(reportCard('By hour of day', hr, 'Add a time to your trades to see this.'));
     box.appendChild(reportCard('By symbol', group(list, function (e) { return e.symbol; }).sort(byNet), 'Add a symbol to your trades to see this.'));
     box.appendChild(reportCard('By setup', group(list, function (e) { return e.setup; }).sort(byNet), 'Add a setup to your trades to see this.'));
+    if (bt) box.appendChild(reportCard('By session', group(list, function (e) { var s = e.ses ? sesById(e.ses) : null; return s ? s.name : (e.ses ? 'Deleted session' : 'Manual entry'); }).sort(byNet), ''));
     box.appendChild(reportCard('By tag', group(list, function (e) { return e.tags || []; }).sort(byNet), 'Tag your trades to see this.'));
     box.appendChild(reportCard('By side', group(list, function (e) { return e.side ? (e.side === 'long' ? 'Long' : 'Short') : ''; }).sort(byNet), 'Mark trades long or short to see this.'));
   }
@@ -1843,7 +1964,7 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
       info.appendChild(el('span', null, d.symbol + ' · ' + tfLabel(d.baseMin) + ' · ' + d.n.toLocaleString('en-US') + ' candles · ' + fmtDay(d.from) + ' to ' + fmtDay(d.to)));
       row.appendChild(info);
       var bt = el('div', 'mdb');
-      var go = el('button', 'primary small', 'Replay'); go.type = 'button'; go.addEventListener('click', function () { openReplay(d.id); });
+      var go = el('button', 'primary small', 'New session'); go.type = 'button'; go.addEventListener('click', function () { openSesDlg(null, d.id); });
       var rm = el('button', 'btn small danger', 'Remove'); rm.type = 'button'; rm.addEventListener('click', function () { deleteDataset(d.id); });
       bt.appendChild(go); bt.appendChild(rm); row.appendChild(bt); box.appendChild(row);
     });
@@ -1926,13 +2047,108 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
       var d = packCandles(r.rows, 0, r.dec), plain = sym.replace(/[^A-Z0-9]/g, '');
       var name = plain + ' ' + tfLabel(minutesOf(itv)) + ' (' + (src === 'bn' ? 'Binance' : 'Twelve Data') + ')';
       await saveDataset({ id: uid(), name: name, symbol: plain, baseMin: d.baseMin, n: d.n, from: d.t[0], to: d.t[d.n - 1], demo: false, dec: d.dec, cv: /^XAU/.test(plain) ? 'XAU' : (CONTRACTS[plain] ? plain : 'UNIT') }, d);
-      dlMsg('Done. Added ' + d.n.toLocaleString('en-US') + ' candles. Tap Replay above to trade them.');
+      dlMsg('Done. Added ' + d.n.toLocaleString('en-US') + ' candles. Tap New session above to trade them.');
     } catch (err) { dlMsg(err && err.message ? err.message : 'The download failed.', true); }
     $('dlGo').disabled = false;
   }
 
+  /* sessions */
+  var sessions = [];
+  async function saveSessions() { try { await dbPut('kv', sessions, 'sessions'); } catch (e) {} }
+  function sesById(id) { return sessions.filter(function (s) { return s.id === id; })[0] || null; }
+  function sesTrades(id) { return btList().filter(function (e) { return e.ses === id; }).sort(function (a, b) { return (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')) || a.created - b.created; }); }
+  function statsOf(list, start) {
+    var w = list.filter(function (e) { return e.pnl > 0; }), l = list.filter(function (e) { return e.pnl < 0; }), n = list.length;
+    var gw = w.reduce(function (a, e) { return a + e.pnl; }, 0), gl = -l.reduce(function (a, e) { return a + e.pnl; }, 0), run = 0, peak = 0, dd = 0;
+    list.forEach(function (e) { run += e.pnl; if (run > peak) peak = run; if (peak - run > dd) dd = peak - run; });
+    var rs = list.filter(function (e) { return isFinite(e.r); });
+    var net = round2(gw - gl);
+    return {
+      n: n, w: w.length, l: l.length, gw: gw, gl: gl, net: net, dd: round2(dd), wr: n ? w.length / n : null,
+      pf: gl > 0 ? gw / gl : (gw > 0 ? Infinity : null), avgR: rs.length ? rs.reduce(function (a, e) { return a + e.r; }, 0) / rs.length : null,
+      best: n ? Math.max.apply(null, list.map(function (e) { return e.pnl; })) : null, worst: n ? Math.min.apply(null, list.map(function (e) { return e.pnl; })) : null,
+      bal: round2((Number(start) || 0) + net)
+    };
+  }
+  function pfText(s) { return s.pf === null ? '—' : (s.pf === Infinity ? '∞' : s.pf.toFixed(2)); }
+
+  var sesEdit = null;
+  function openSesDlg(id, dsId) {
+    fillLists();
+    var s = id ? sesById(id) : null; sesEdit = s;
+    $('sesTitle').textContent = s ? 'Edit session' : 'New backtesting session';
+    $('sesSave').textContent = s ? 'Save changes' : 'Start session';
+    var sel = $('sData'); sel.textContent = '';
+    datasets.forEach(function (d) { var o = el('option', null, d.name + ' (' + d.symbol + ', ' + tfLabel(d.baseMin) + ')'); o.value = d.id; sel.appendChild(o); });
+    $('sesNoData').hidden = datasets.length > 0; $('sesSave').disabled = !datasets.length;
+    sel.disabled = !!s;
+    var pick = s ? s.ds : (dsId && datasets.some(function (d) { return d.id === dsId; }) ? dsId : (datasets[0] || {}).id);
+    if (pick) sel.value = pick;
+    $('sName').value = s ? s.name : 'Session ' + (sessions.length + 1);
+    $('sDesc').value = s ? (s.desc || '') : ''; $('sStrat').value = s ? (s.strategy || '') : '';
+    $('sBal').value = s ? s.bal : 50000;
+    sesFillDates(!s); if (s) { $('sFrom').value = s.from; $('sTo').value = s.to; }
+    sesPresets(); $('sesMsg').textContent = '';
+    if (!$('sesDlg').open) $('sesDlg').showModal();
+  }
+  function sesFillDates(force) {
+    var d = datasets.filter(function (x) { return x.id === $('sData').value; })[0]; if (!d) return;
+    if (force) { $('sFrom').value = dayOfT(d.from); $('sTo').value = dayOfT(d.to); }
+    $('sFrom').min = $('sTo').min = dayOfT(d.from); $('sFrom').max = $('sTo').max = dayOfT(d.to);
+  }
+  function sesPresets() {
+    var box = $('sPresets'); box.textContent = '';
+    [5000, 10000, 25000, 50000, 100000, 250000].forEach(function (v) {
+      var b = el('button', null, '$' + (v / 1000) + 'K'); b.type = 'button'; b.setAttribute('aria-pressed', String(Number($('sBal').value) === v));
+      b.addEventListener('click', function () { $('sBal').value = v; sesPresets(); }); box.appendChild(b);
+    });
+  }
+  async function saveSesForm(ev) {
+    ev.preventDefault();
+    var name = $('sName').value.trim(), bal = Number($('sBal').value), from = $('sFrom').value, to = $('sTo').value, m = $('sesMsg');
+    m.className = 'msg err';
+    if (!name) { m.textContent = 'Give the session a name.'; return; }
+    if (!isFinite(bal) || bal < 100) { m.textContent = 'Starting balance must be at least $100.'; return; }
+    if (!from || !to || from > to) { m.textContent = 'Pick a start date that is not after the end date.'; return; }
+    var d = datasets.filter(function (x) { return x.id === $('sData').value; })[0];
+    if (!d) { m.textContent = 'Pick market data.'; return; }
+    var s = sesEdit;
+    if (s) { s.name = name; s.desc = $('sDesc').value.trim(); s.strategy = $('sStrat').value.trim(); s.bal = bal; s.from = from; s.to = to; }
+    else { s = { id: uid(), name: name, desc: $('sDesc').value.trim(), strategy: $('sStrat').value.trim(), ds: d.id, from: from, to: to, bal: bal, created: Date.now(), cur: null, tf: null }; sessions.push(s); }
+    await saveSessions();
+    $('sesDlg').close(); renderBacktest();
+    if (!sesEdit) openSession(s.id);
+  }
+  async function deleteSession(id) {
+    if (!window.confirm('Delete this session? Its trades stay in your backtest list.')) return;
+    sessions = sessions.filter(function (s) { return s.id !== id; }); await saveSessions(); renderBacktest();
+  }
+  function renderSessions() {
+    var box = $('sesList'); if (!box) return; box.textContent = '';
+    if (!sessions.length) { box.appendChild(el('p', 'empty', 'No sessions yet. A session is one backtest run: pick data, a date range and a starting balance, then trade it candle by candle.')); return; }
+    sessions.slice().sort(function (a, b) { return b.created - a.created; }).forEach(function (s) {
+      var d = datasets.filter(function (x) { return x.id === s.ds; })[0], st = statsOf(sesTrades(s.id), s.bal);
+      var c = el('div', 'sescard'), h = el('div', 'sesh'), i = el('div', 'si'), nm = el('b', null, s.name);
+      if (s.strategy) nm.appendChild(el('span', 'stag', s.strategy));
+      i.appendChild(nm);
+      i.appendChild(el('span', null, (d ? d.symbol : 'Data removed') + ' · ' + fmtDay(Date.parse(s.from + 'T00:00:00Z')) + ' to ' + fmtDay(Date.parse(s.to + 'T00:00:00Z')) + (s.desc ? ' · ' + s.desc : '')));
+      h.appendChild(i);
+      var bt = el('div', 'mdb');
+      var go = el('button', 'primary small', st.n || s.cur ? 'Continue' : 'Open'); go.type = 'button'; go.disabled = !d; go.addEventListener('click', function () { openSession(s.id); });
+      var ed = el('button', 'btn small', 'Edit'); ed.type = 'button'; ed.addEventListener('click', function () { openSesDlg(s.id); });
+      var rm = el('button', 'btn small danger', 'Delete'); rm.type = 'button'; rm.addEventListener('click', function () { deleteSession(s.id); });
+      bt.appendChild(go); bt.appendChild(ed); bt.appendChild(rm); h.appendChild(bt); c.appendChild(h);
+      var ss = el('div', 'sesstats');
+      [['Balance', money(st.bal), ''], ['P&L', money(st.net, true), st.net >= 0 ? 'pos' : 'neg'], ['Trades', String(st.n), ''], ['Win rate', st.wr === null ? '—' : pct1(st.wr), ''], ['Profit factor', pfText(st), '']].forEach(function (x) {
+        var sp = el('span'); sp.appendChild(el('em', null, x[0])); sp.appendChild(el('b', x[2], x[1])); ss.appendChild(sp);
+      });
+      c.appendChild(ss); box.appendChild(c);
+    });
+  }
+
   /* replay engine */
   var rp = null;
+  Object.defineProperty(window, '__tnDebug', { get: function () { return { rp: rp, entries: entries }; } });
   function rpBuildDays() {
     var ds = rp.ds, days = [], last = '';
     for (var i = 0; i < ds.t.length; i++) {
@@ -1975,8 +2191,8 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
     for (var k = kFirst; k <= kLast; k++) bars.push(rpBar(k, rp.cur));
     var lo = Infinity, hi = -Infinity;
     bars.forEach(function (b) { if (b.l < lo) lo = b.l; if (b.h > hi) hi = b.h; });
-    var p = rp.pos;
-    if (p) { [p.entry, p.stop, p.tgt].forEach(function (v) { if (v != null) { if (v < lo) lo = v; if (v > hi) hi = v; } }); }
+    rp.opens.forEach(function (p) { [p.entry, p.stop, p.tgt].forEach(function (v) { if (v != null) { if (v < lo) lo = v; if (v > hi) hi = v; } }); });
+    rp.orders.forEach(function (o) { if (o.price < lo) lo = o.price; if (o.price > hi) hi = o.price; });
     var padv = (hi - lo) * 0.08 || 1; lo -= padv; hi += padv;
     var L = 6, R = 62, T = 10, B = 22, cw = W - L - R, ch = H - T - B, slots = N + 4, sw = cw / slots;
     var Y = function (v) { return T + ch * (1 - (v - lo) / (hi - lo)); };
@@ -1993,12 +2209,11 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
       g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 1;
       g.beginPath(); g.moveTo(Math.round(x) + .5, Y(b.h)); g.lineTo(Math.round(x) + .5, Y(b.l)); g.stroke();
       var y1 = Y(Math.max(b.o, b.c)), y2 = Y(Math.min(b.o, b.c)); g.fillRect(x - body / 2, y1, body, Math.max(1, y2 - y1));
-      var dd = dayOfT(b.t);
-      var newDay = dd !== prevDay && i > 0;
+      var dd = dayOfT(b.t), newDay = dd !== prevDay && i > 0;
       if (newDay || (i % every === 0 && !(i + 1 < bars.length && dayOfT(bars[Math.min(bars.length - 1, i + 2)].t) !== dd && every > 2 && i > bars.length - every))) { g.fillStyle = mut; g.fillText(newDay ? shortDate(dd) : fmtClock(b.t), x, H - 6); }
       prevDay = dd;
     });
-    var lastB = bars[bars.length - 1], lx = L + sw * (bars.length - 0.5);
+    var lastB = bars[bars.length - 1];
     g.setLineDash([2, 3]); g.strokeStyle = mut; g.beginPath(); g.moveTo(L, Y(lastB.c) + .5); g.lineTo(L + cw, Y(lastB.c) + .5); g.stroke(); g.setLineDash([]);
     var tag = function (price, color, text) {
       var yy = Y(price); g.fillStyle = color; g.fillRect(L + cw + 2, yy - 9, R - 2, 18);
@@ -2009,11 +2224,12 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
       g.strokeStyle = color; g.lineWidth = 1.5; g.setLineDash(dash); g.beginPath(); g.moveTo(L, Y(price) + .5); g.lineTo(L + cw, Y(price) + .5); g.stroke(); g.setLineDash([]);
       g.fillStyle = color; g.font = '600 11px Inter, system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText(label, L + 6, Y(price) - 3);
     };
-    if (p) {
+    rp.opens.forEach(function (p) {
       hline(p.entry, acc, [], (p.side === 'long' ? 'Long ' : 'Short ') + p.qty + ' @ ' + p.entry);
       if (p.stop != null) hline(p.stop, dn, [6, 4], 'Stop ' + p.stop);
       if (p.tgt != null) hline(p.tgt, up, [6, 4], 'Target ' + p.tgt);
-    }
+    });
+    rp.orders.forEach(function (o) { hline(o.price, mut, [2, 3], (o.side === 'long' ? 'Buy ' : 'Sell ') + o.type + ' ' + o.qty + ' @ ' + o.price); });
     rp.marks.forEach(function (mk) {
       var kk = rpBarAt(mk.idx); if (kk < kFirst || kk > kLast) return;
       var x = L + sw * (kk - kFirst + 0.5), y = Y(mk.price), s = 6;
@@ -2025,57 +2241,156 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
     g.strokeStyle = line; g.strokeRect(.5, .5, W - 1, H - 1);
     rpStatus();
   }
+  function rpOpenPnl(p) { var pts = (rp.ds.c[rp.cur] - p.entry) * (p.side === 'long' ? 1 : -1); return { pts: round2(pts), usd: round2(pts * CONTRACTS[p.cv][1] * p.qty) }; }
   function rpStatus() {
-    var ds = rp.ds, t = ds.t[rp.cur], p = rp.pos;
+    var ds = rp.ds, t = ds.t[rp.cur], st = statsOf(sesTrades(rp.ses.id), rp.ses.bal);
     $('rpClock').textContent = new Date(t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) + ' · ' + fmtClock(t);
-    var open = '';
-    if (p) { var pts = round2((ds.c[rp.cur] - p.entry) * (p.side === 'long' ? 1 : -1)), usd = round2(pts * CONTRACTS[p.cv][1] * p.qty); open = 'Open ' + (pts >= 0 ? '+' : '') + pts + ' pts · ' + money(usd, true); }
-    var atEnd = rp.cur >= ds.t.length - 1;
-    $('rpBuy').disabled = !!p || atEnd; $('rpSell').disabled = !!p || atEnd; $('rpFlat').disabled = !p;
-    $('rpStep').disabled = atEnd; $('rpNext').disabled = atEnd; $('rpPlay').disabled = atEnd;
+    var fl = round2(rp.opens.reduce(function (a, p) { return a + rpOpenPnl(p).usd; }, 0));
+    $('rpSub').textContent = 'Balance ' + money(st.bal) + ' · Equity ' + money(round2(st.bal + fl)) + (rp.opens.length ? ' (' + money(fl, true) + ' open)' : '');
+    var atEnd = rp.cur >= rp.hi;
+    $('rpGo').disabled = atEnd; ['rpStep', 'rpNext', 'rpPlay'].forEach(function (i) { $(i).disabled = atEnd; });
+    $('rpAllOut').disabled = !rp.opens.length;
     $('rpPlay').textContent = rp.timer ? 'Pause' : 'Play';
-    if (open) rpMsg(open); else if (atEnd) rpMsg('End of data. Pick another day.');
+    $('rpSlide').min = rp.lo; $('rpSlide').max = rp.hi; $('rpSlide').value = rp.cur;
+    if (atEnd) rpMsg('End of the session range. Edit the session to extend the dates.');
+    rpTabs();
+    if (!/INPUT|SELECT/.test((document.activeElement || {}).tagName || '') || !$('rpPane').contains(document.activeElement)) rpPane(st);
   }
   function rpMsg(t, err) { var m = $('rpMsg'); m.textContent = t || ''; m.className = 'msg' + (err ? ' err' : ''); }
   function rpPause() { if (rp && rp.timer) { clearInterval(rp.timer); rp.timer = 0; } }
-  function rpAdvanceTo(target) {
-    var ds = rp.ds; target = Math.min(target, ds.t.length - 1);
-    while (rp.cur < target) {
-      rp.cur++;
-      if (dayOfT(ds.t[rp.cur]) !== dayOfT(ds.t[rp.cur - 1]) && rp.pos) { /* overnight: keep position, checks continue */ }
-      if (rpCheck(rp.cur)) break;
+  function rpTabs() {
+    var cnt = { open: rp.opens.length, orders: rp.orders.length, closed: sesTrades(rp.ses.id).length, details: '' };
+    document.querySelectorAll('#rpDlg [role=tab]').forEach(function (b) {
+      var k = b.getAttribute('data-tab'); b.setAttribute('aria-selected', String(rp.tab === k));
+      b.textContent = { open: 'Open', orders: 'Orders', closed: 'Closed', details: 'Details' }[k] + (cnt[k] !== '' ? ' (' + cnt[k] + ')' : '');
+    });
+  }
+  function rpPane(st) {
+    var box = $('rpPane'); box.textContent = '';
+    if (rp.tab === 'open') {
+      if (!rp.opens.length) { box.appendChild(el('p', 'empty', 'No open trades.')); return; }
+      rp.opens.forEach(function (p) {
+        var r = el('div', 'rppos'), i = el('div', 'pi'), pl = rpOpenPnl(p);
+        i.appendChild(el('b', null, (p.side === 'long' ? 'Long ' : 'Short ') + p.qty + ' ' + CONTRACTS[p.cv][0].split(' ')[0] + ' @ ' + p.entry));
+        i.appendChild(el('span', pl.usd >= 0 ? 'pos' : 'neg', (pl.pts >= 0 ? '+' : '') + pl.pts + ' pts · ' + money(pl.usd, true)));
+        r.appendChild(i);
+        var e = el('div', 'pe');
+        [['stop', 'Stop'], ['tgt', 'Target']].forEach(function (f) {
+          var lab = el('label', null, f[1]), inp = el('input'); inp.type = 'number'; inp.step = 'any'; inp.value = p[f[0]] != null ? p[f[0]] : ''; inp.setAttribute('aria-label', f[1] + ' price');
+          inp.addEventListener('change', function () { var v = inp.value === '' ? null : Number(inp.value); p[f[0]] = v !== null && isFinite(v) ? v : null; rpDraw(); });
+          lab.appendChild(inp); e.appendChild(lab);
+        });
+        var c1 = el('button', 'btn small', 'Close'); c1.type = 'button'; c1.addEventListener('click', function () { rpClose(p, rp.ds.c[rp.cur], rp.cur, 'Manual'); });
+        e.appendChild(c1);
+        if (p.qty > 1) { var c2 = el('button', 'btn small', 'Close half'); c2.type = 'button'; c2.addEventListener('click', function () { rpClose(p, rp.ds.c[rp.cur], rp.cur, 'Partial', Math.floor(p.qty / 2)); }); e.appendChild(c2); }
+        r.appendChild(e); box.appendChild(r);
+      });
+    } else if (rp.tab === 'orders') {
+      if (!rp.orders.length) { box.appendChild(el('p', 'empty', 'No waiting orders. Choose Limit or Stop in the order box.')); return; }
+      rp.orders.forEach(function (o) {
+        var r = el('div', 'rppos'), i = el('div', 'pi');
+        i.appendChild(el('b', null, (o.side === 'long' ? 'Buy ' : 'Sell ') + o.type + ' ' + o.qty + ' @ ' + o.price));
+        i.appendChild(el('span', null, (o.slD ? 'Stop ' + o.slD + ' pts' : 'No stop') + (o.tpD ? ' · Target ' + o.tpD + ' pts' : '')));
+        r.appendChild(i);
+        var x = el('button', 'btn small', 'Cancel'); x.type = 'button'; x.addEventListener('click', function () { rp.orders = rp.orders.filter(function (q) { return q !== o; }); rpDraw(); });
+        r.appendChild(x); box.appendChild(r);
+      });
+    } else if (rp.tab === 'closed') {
+      var list = sesTrades(rp.ses.id).reverse().slice(0, 60);
+      if (!list.length) { box.appendChild(el('p', 'empty', 'No closed trades yet.')); return; }
+      list.forEach(function (e) {
+        var r = el('div', 'rppos'), i = el('div', 'pi');
+        i.appendChild(el('b', null, (e.time || '') + ' · ' + (e.side === 'long' ? 'Long' : 'Short') + ' ' + (e.qty || 1) + ' · ' + e.ent + ' → ' + e.ext));
+        i.appendChild(el('span', e.pnl >= 0 ? 'pos' : 'neg', money(e.pnl, true) + (isFinite(e.r) ? ' · ' + (e.r >= 0 ? '+' : '') + e.r + 'R' : '')));
+        r.appendChild(i);
+        var j = el('button', 'btn small', 'Journal'); j.type = 'button'; j.addEventListener('click', function () { openEntry(e.id); });
+        r.appendChild(j); box.appendChild(r);
+      });
+    } else {
+      var g = el('div', 'rpstats');
+      [['Balance', money(st.bal), ''], ['Net P&L', money(st.net, true), st.net >= 0 ? 'pos' : 'neg'], ['Return', rp.ses.bal ? (st.net / rp.ses.bal * 100).toFixed(2) + '%' : '—', ''], ['Trades', String(st.n), ''], ['Win rate', st.wr === null ? '—' : pct1(st.wr), ''], ['Profit factor', pfText(st), ''], ['Average R', st.avgR === null ? '—' : (st.avgR >= 0 ? '+' : '') + st.avgR.toFixed(2) + 'R', ''], ['Max drawdown', st.n ? money(-st.dd) : '—', ''], ['Best / worst', st.n ? money(st.best, true) + ' / ' + money(st.worst, true) : '—', '']].forEach(function (x) {
+        var d = el('div'); d.appendChild(el('span', null, x[0])); d.appendChild(el('b', x[2], x[1])); g.appendChild(d);
+      });
+      box.appendChild(g);
     }
+  }
+  function rpAdvanceTo(target) {
+    target = Math.min(target, rp.hi);
+    while (rp.cur < target) { rp.cur++; if (rpBarStep(rp.cur)) break; }
     rpDraw();
   }
-  function rpCheck(i) {
-    var p = rp.pos; if (!p || i <= p.idx) return false;
-    var ds = rp.ds, o = ds.o[i], h = ds.h[i], l = ds.l[i], long = p.side === 'long';
-    var hitS = p.stop != null && (long ? l <= p.stop : h >= p.stop), hitT = p.tgt != null && (long ? h >= p.tgt : l <= p.tgt);
-    if (hitS) { rpClose(long ? Math.min(p.stop, o) : Math.max(p.stop, o), i, 'Stop'); return true; }
-    if (hitT) { rpClose(long ? Math.max(p.tgt, o) : Math.min(p.tgt, o), i, 'Target'); return true; }
-    return false;
+  function rpBarStep(i) {
+    var ds = rp.ds, o = ds.o[i], h = ds.h[i], l = ds.l[i], closed = false, keep = [];
+    rp.orders = rp.orders.filter(function (od) {
+      var long = od.side === 'long', fill = null;
+      if (od.type === 'limit') { if (long ? l <= od.price : h >= od.price) fill = long ? Math.min(od.price, o) : Math.max(od.price, o); }
+      else if (long ? h >= od.price : l <= od.price) fill = long ? Math.max(od.price, o) : Math.min(od.price, o);
+      if (fill === null) return true;
+      rp.opens.push(rpMk(od, fill, i)); rp.marks.push({ idx: i, price: fill, kind: 'in', side: od.side });
+      rpMsg((long ? 'Buy ' : 'Sell ') + od.type + ' filled at ' + fill + '.');
+      return false;
+    });
+    rp.opens.slice().forEach(function (p) {
+      if (i <= p.idx) return;
+      var long = p.side === 'long';
+      var hitS = p.stop != null && (long ? l <= p.stop : h >= p.stop), hitT = p.tgt != null && (long ? h >= p.tgt : l <= p.tgt);
+      if (hitS) { rpClose(p, long ? Math.min(p.stop, o) : Math.max(p.stop, o), i, p.beDone && p.stop === p.entry ? 'Break-even' : (p.trail ? 'Trailing stop' : 'Stop')); closed = true; return; }
+      if (hitT) { rpClose(p, long ? Math.max(p.tgt, o) : Math.min(p.tgt, o), i, 'Target'); closed = true; return; }
+      p.ext = long ? Math.max(p.ext, h) : Math.min(p.ext, l);
+      var r4 = function (v) { return +v.toFixed(rp.dec); };
+      if (p.trail) { var ns = r4(long ? p.ext - p.trail : p.ext + p.trail); if (p.stop == null || (long ? ns > p.stop : ns < p.stop)) p.stop = ns; }
+      if (p.be && !p.beDone && (long ? p.ext - p.entry >= p.be : p.entry - p.ext >= p.be)) { p.beDone = true; if (p.stop == null || (long ? p.entry > p.stop : p.entry < p.stop)) p.stop = p.entry; }
+    });
+    return closed;
   }
-  function rpPlace(side) {
-    if (rp.pos) return;
-    var ds = rp.ds, px = ds.c[rp.cur], qty = Math.max(1, Math.round(Number($('rpQty').value) || 1)), sp = Number($('rpStop').value) || 0, tp = Number($('rpTgt').value) || 0, dir = side === 'long' ? 1 : -1;
-    var r4 = function (v) { return +v.toFixed(rp.dec); };
-    rp.pos = { side: side, entry: px, idx: rp.cur, qty: qty, cv: $('rpCv').value, risk: sp > 0 ? sp : null, stop: sp > 0 ? r4(px - dir * sp) : null, stopInit: sp > 0 ? r4(px - dir * sp) : null, tgt: tp > 0 ? r4(px + dir * tp) : null, comm: Math.max(0, Number($('rpComm').value) || 0) };
-    rp.marks.push({ idx: rp.cur, price: px, kind: 'in', side: side });
+  function rpMk(sp, entry, idx) {
+    var dir = sp.side === 'long' ? 1 : -1, r4 = function (v) { return +v.toFixed(rp.dec); };
+    return { id: uid(), side: sp.side, entry: entry, idx: idx, qty: sp.qty, cv: sp.cv, risk: sp.slD || null, stop: sp.slD ? r4(entry - dir * sp.slD) : null, stopInit: sp.slD ? r4(entry - dir * sp.slD) : null, tgt: sp.tpD ? r4(entry + dir * sp.tpD) : null, comm: sp.comm, trail: sp.trail || null, be: sp.be || null, beDone: false, ext: entry };
+  }
+  function rpNum(id) { var v = $(id).value; if (v === '' || v == null) return null; v = Number(v); return isFinite(v) && v > 0 ? v : null; }
+  function rpOrder() {
+    if (!rp || rp.cur >= rp.hi) return;
+    var side = $('rpSellR').checked ? 'short' : 'long', type = $('rpType').value, last = rp.ds.c[rp.cur], dir = side === 'long' ? 1 : -1;
+    var cvk = $('rpCv').value, pv = CONTRACTS[cvk][1], basis = last, bad = function (t) { rpMsg(t, true); };
+    if (type !== 'market') {
+      basis = Number($('rpPrice').value);
+      if (!isFinite(basis) || basis <= 0) return bad('Type the order price.');
+      var ok = side === 'long' ? (type === 'limit' ? basis < last : basis > last) : (type === 'limit' ? basis > last : basis < last);
+      if (!ok) return bad('A ' + (side === 'long' ? 'buy ' : 'sell ') + type + ' must be ' + ((side === 'long') === (type === 'limit') ? 'below' : 'above') + ' the current price ' + last + '.');
+    }
+    var sl = rpNum('rpSl'), tp = rpNum('rpTp'), slU = $('rpSlU').value, tpU = $('rpTpU').value, qty = Math.round(Number($('rpQty').value) || 0), mode = $('rpSize').value;
+    if (slU === 'price' && sl !== null && (dir === 1 ? sl >= basis : sl <= basis)) return bad('Stop price is on the wrong side of the entry.');
+    if (tpU === 'price' && tp !== null && (dir === 1 ? tp <= basis : tp >= basis)) return bad('Target price is on the wrong side of the entry.');
+    var pts = function (v, u, q) { return v === null ? null : (u === 'pts' ? v : (u === 'price' ? Math.abs(basis - v) : v / (pv * q))); };
+    if (mode === 'risk') {
+      if (slU === 'usd') return bad('For risk sizing, set the stop in points or price.');
+      if (sl === null) return bad('Risk sizing needs a stop loss.');
+      var risk = Number($('rpQty').value); if (!isFinite(risk) || risk <= 0) return bad('Type how many dollars to risk.');
+      qty = Math.floor(risk / (pts(sl, slU, 1) * pv));
+      if (qty < 1) return bad('That risk is too small for this stop. Even 1 contract would risk more.');
+    }
+    if (qty < 1) return bad('Contracts must be at least 1.');
+    var spec = { side: side, type: type, price: basis, qty: qty, cv: cvk, slD: pts(sl, slU, qty), tpD: pts(tp, tpU, qty), comm: Math.max(0, Number($('rpComm').value) || 0), trail: rpNum('rpTrail'), be: rpNum('rpBe') };
+    if (type === 'market') {
+      var p = rpMk(spec, last, rp.cur); rp.opens.push(p); rp.marks.push({ idx: rp.cur, price: last, kind: 'in', side: side });
+      rpMsg((side === 'long' ? 'Bought ' : 'Sold ') + qty + ' at ' + last + (p.stop != null ? '. Stop ' + p.stop : '') + (p.tgt != null ? ', target ' + p.tgt : '') + '.');
+      rp.tab = 'open';
+    } else { rp.orders.push(spec); rpMsg((side === 'long' ? 'Buy ' : 'Sell ') + type + ' for ' + qty + ' placed at ' + basis + '.'); rp.tab = 'orders'; }
     rpDraw();
-    rpMsg((side === 'long' ? 'Bought ' : 'Sold ') + qty + ' ' + ds.symbol + ' at ' + px + (rp.pos.stop != null ? '. Stop ' + rp.pos.stop : '') + (rp.pos.tgt != null ? ', target ' + rp.pos.tgt : '') + '.');
   }
-  async function rpClose(price, i, why) {
-    var p = rp.pos; if (!p) return;
-    rp.pos = null; rpPause();
-    var ds = rp.ds, dir = p.side === 'long' ? 1 : -1, pv = CONTRACTS[p.cv][1];
-    var pts = round2((price - p.entry) * dir), usd = round2(pts * pv * p.qty - p.comm * p.qty);
-    var r = p.risk ? round2(pts / p.risk) : null;
-    rp.marks.push({ idx: i, price: price, kind: 'out', side: p.side });
+  async function rpClose(p, price, i, why, part) {
+    if (rp.opens.indexOf(p) < 0) return;
+    var qc = part && part < p.qty ? part : p.qty;
+    if (qc >= p.qty) rp.opens = rp.opens.filter(function (q) { return q !== p; }); else p.qty -= qc;
+    rpPause();
+    var R = rp, ds = R.ds, dir = p.side === 'long' ? 1 : -1, pv = CONTRACTS[p.cv][1];
+    var pts = round2((price - p.entry) * dir), usd = round2(pts * pv * qc - p.comm * qc), r = p.risk ? round2(pts / p.risk) : null;
+    R.marks.push({ idx: i, price: price, kind: 'out', side: p.side });
     rpDraw();
     var e = {
-      id: uid(), date: dayOfT(ds.t[p.idx]), time: fmtClock(ds.t[p.idx]), symbol: ds.symbol, side: p.side, pnl: usd, setup: '', rating: 0, tags: [],
-      notes: 'Replay trade. In at ' + fmtClock(ds.t[p.idx]) + ', out at ' + fmtClock(ds.t[i]) + ' (' + why + ').', images: [], created: Date.now(), updated: Date.now(),
-      bt: 1, cv: p.cv, qty: p.qty, ent: p.entry, ext: price
+      id: uid(), date: dayOfT(ds.t[p.idx]), time: fmtClock(ds.t[p.idx]), symbol: ds.symbol, side: p.side, pnl: usd, setup: R.ses.strategy || '', rating: 0, tags: [],
+      notes: R.ses.name + '. In at ' + fmtClock(ds.t[p.idx]) + ', out at ' + fmtClock(ds.t[i]) + ' (' + why + ').', images: [], created: Date.now(), updated: Date.now(),
+      bt: 1, ses: R.ses.id, cv: p.cv, qty: qc, ent: p.entry, ext: price
     };
     if (p.stopInit != null) e.stop = p.stopInit;
     if (r !== null) e.r = r;
@@ -2087,95 +2402,99 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
       await dbPut('entries', e); entries[e.id] = e;
       if (user) { markE(e.id); await saveDirty(); scheduleSync(); }
     } catch (err) { rpMsg('Could not save this trade. Browser storage may be full.', true); return; }
-    rp.trades.push({ side: p.side, pts: pts, usd: usd, r: r, why: why, t: fmtClock(ds.t[p.idx]) });
-    rpLogRender();
-    rpMsg((why === 'Manual' ? 'Closed at market. ' : why + ' hit. ') + (usd >= 0 ? 'Won ' : 'Lost ') + money(Math.abs(usd)) + (r !== null ? ' (' + (r >= 0 ? '+' : '') + r + 'R)' : '') + '. Saved to your backtest trades.');
-    rpStatus();
+    R.ses.cur = R.cur; saveSessions();
+    rpMsg((why === 'Manual' || why === 'Partial' ? 'Closed at market. ' : why + ' hit. ') + (usd >= 0 ? 'Won ' : 'Lost ') + money(Math.abs(usd)) + (r !== null ? ' (' + (r >= 0 ? '+' : '') + r + 'R)' : '') + '. Saved to this session.');
+    if (rp === R) rpStatus();
     renderAll();
+    if ($('rpJournal').checked && rp === R) openEntry(e.id);
   }
-  function rpLogRender() {
-    var box = $('rpLog'); box.textContent = '';
-    if (!rp.trades.length) return;
-    var net = rp.trades.reduce(function (a, t) { return a + t.usd; }, 0);
-    var h = el('div', 'row'); h.appendChild(el('b', null, 'This session: ' + rp.trades.length + (rp.trades.length === 1 ? ' trade' : ' trades'))); h.appendChild(el('b', net >= 0 ? 'pos' : 'neg', money(round2(net), true))); box.appendChild(h);
-    rp.trades.slice().reverse().slice(0, 8).forEach(function (t) {
-      var r = el('div', 'row'); r.appendChild(el('span', null, t.t + ' · ' + (t.side === 'long' ? 'Long' : 'Short') + ' · ' + (t.pts >= 0 ? '+' : '') + t.pts + ' pts · ' + t.why + (t.r !== null ? ' · ' + (t.r >= 0 ? '+' : '') + t.r + 'R' : '')));
-      r.appendChild(el('span', t.usd >= 0 ? 'pos' : 'neg', money(t.usd, true))); box.appendChild(r);
-    });
+  async function rpCloseAll(why) {
+    var arr = rp.opens.slice(); for (var k = 0; k < arr.length; k++) await rpClose(arr[k], rp.ds.c[rp.cur], rp.cur, why || 'Manual');
   }
-  function rpStartDay(date, random) {
-    if (rp.pos) { rpMsg('Close your trade before changing day.', true); return; }
-    rpPause();
-    var day = null, days = rp.days;
-    if (random) {
-      var med = days.map(function (d) { return d.n; }).sort(function (a, b) { return a - b; })[Math.floor(days.length / 2)] || 1;
-      var ok2 = days.filter(function (d) { return d.n >= med * 0.5 && d.first > 0 || days.length === 1; });
-      if (!ok2.length) ok2 = days;
-      day = ok2[Math.floor(Math.random() * ok2.length)];
-    } else {
-      day = days.filter(function (d) { return d.date === date; })[0] || days.filter(function (d) { return d.date > date; })[0] || days[days.length - 1];
-    }
-    rp.cur = Math.max(day.rth >= 0 ? day.rth : day.first, 1);
-    rp.marks = [];
-    $('rpDate').value = day.date;
-    rpMsg('');
-    rpDraw();
+  function rpSetTf(m) { var cur = rp.cur; rp.tf = m; rpBuildAgg(); rp.cur = cur; rpDraw(); }
+  function rpGoto(date) {
+    if (!date) return;
+    var ds = rp.ds, idx = -1;
+    if (date <= dayOfT(ds.t[rp.cur])) { rpMsg('That day is behind you or outside the session. Replay only moves forward.', true); return; }
+    for (var i = rp.cur + 1; i <= rp.hi; i++) { if (dayOfT(ds.t[i]) >= date) { idx = i; break; } }
+    if (idx < 0) { rpMsg('That day is behind you or outside the session. Replay only moves forward.', true); return; }
+    rpPause(); rpMsg(''); rpAdvanceTo(idx);
   }
-  function rpSetTf(m) {
-    var cur = rp.cur; rp.tf = m; rpBuildAgg(); rp.cur = cur; rpDraw();
-  }
-  async function openReplay(id) {
-    var meta = datasets.filter(function (d) { return d.id === id; })[0]; if (!meta) return;
-    var rec = await dbGet('data', id);
+  async function openSession(id) {
+    var s = sesById(id); if (!s) return;
+    var meta = datasets.filter(function (d) { return d.id === s.ds; })[0];
+    if (!meta) { mdMsg('The data for this session was removed. Import it again.', true); return; }
+    var rec = await dbGet('data', meta.id);
     if (!rec) { mdMsg('That data could not be loaded. Import it again.', true); return; }
-    rp = { meta: meta, ds: { t: rec.t, o: rec.o, h: rec.h, l: rec.l, c: rec.c, baseMin: meta.baseMin, symbol: meta.symbol }, tf: meta.baseMin, dec: meta.dec || 2, cur: 1, n: 80, pos: null, marks: [], trades: [], timer: 0 };
-    rpBuildDays(); rpBuildAgg();
-    $('rpTitle').textContent = 'Replay · ' + meta.symbol + (meta.demo ? ' (made-up demo prices)' : '');
+    var ds = { t: rec.t, o: rec.o, h: rec.h, l: rec.l, c: rec.c, baseMin: meta.baseMin, symbol: meta.symbol }, lo = -1, hi = -1;
+    for (var i = 0; i < ds.t.length; i++) { var dd = dayOfT(ds.t[i]); if (lo < 0 && dd >= s.from) lo = i; if (dd <= s.to) hi = i; }
+    if (lo < 0 || hi <= lo) { mdMsg('No candles inside this session\'s dates. Edit the session.', true); return; }
+    rp = { ses: s, meta: meta, ds: ds, tf: s.tf || meta.baseMin, dec: meta.dec || 2, lo: lo, hi: hi, cur: Math.min(hi, Math.max(lo, s.cur || lo)), n: 80, opens: [], orders: [], marks: [], timer: 0, tab: 'open' };
+    rpBuildDays();
     var tf = $('rpTf'); tf.textContent = '';
-    [1, 2, 3, 5, 10, 15, 30, 60, 120, 240].filter(function (m) { return m >= meta.baseMin && m % meta.baseMin === 0; }).forEach(function (m) { var o = el('option', null, tfLabel(m)); o.value = m; tf.appendChild(o); });
-    tf.value = String([5, 15, 3, 1].filter(function (m) { return m >= meta.baseMin && m % meta.baseMin === 0; })[0] || meta.baseMin);
-    rp.tf = Number(tf.value) || meta.baseMin; rpBuildAgg();
+    var tfs = [1, 2, 3, 5, 10, 15, 30, 60, 120, 240].filter(function (m) { return m >= meta.baseMin && m % meta.baseMin === 0; });
+    tfs.forEach(function (m) { var o = el('option', null, tfLabel(m)); o.value = m; tf.appendChild(o); });
+    var pickTf = tfs.indexOf(s.tf) >= 0 ? s.tf : ([5, 15, 3, 1].filter(function (m) { return tfs.indexOf(m) >= 0; })[0] || meta.baseMin);
+    tf.value = String(pickTf); rp.tf = pickTf; rpBuildAgg();
     var cv = $('rpCv'); if (!cv.options.length) Object.keys(CONTRACTS).forEach(function (k) { var o = el('option', null, CONTRACTS[k][0]); o.value = k; cv.appendChild(o); });
     cv.value = meta.cv && CONTRACTS[meta.cv] ? meta.cv : (CONTRACTS[meta.symbol] ? meta.symbol : 'NQ');
-    $('rpDate').min = rp.days[0].date; $('rpDate').max = rp.days[rp.days.length - 1].date;
-    $('rpLog').textContent = '';
+    $('rpDate').min = dayOfT(ds.t[lo]); $('rpDate').max = dayOfT(ds.t[hi]); $('rpDate').value = '';
+    $('rpTitle').textContent = s.name + (meta.demo ? ' (made-up demo prices)' : '');
+    rpOrderUi(); rpMsg('');
     if (!$('rpDlg').open) $('rpDlg').showModal();
-    rpStartDay(null, true);
-    setTimeout(rpDraw, 60);
+    rpDraw(); setTimeout(rpDraw, 60);
   }
   async function closeReplay() {
     if (!rp) { if ($('rpDlg').open) $('rpDlg').close(); return; }
     rpPause();
-    if (rp.pos && window.confirm('You still have an open trade. Close it at the current price and save it?')) { await rpClose(rp.ds.c[rp.cur], rp.cur, 'Manual'); }
-    else if (rp.pos) return;
-    rp = null; if ($('rpDlg').open) $('rpDlg').close();
+    if (rp.opens.length) {
+      if (window.confirm('You have ' + rp.opens.length + ' open trade' + (rp.opens.length > 1 ? 's' : '') + '. Close at the current price and save?')) await rpCloseAll('Manual');
+      else return;
+    }
+    rp.ses.cur = rp.cur; rp.ses.tf = rp.tf; await saveSessions();
+    rp = null; if ($('rpDlg').open) $('rpDlg').close(); renderBacktest();
+  }
+  function rpOrderUi() {
+    var t = $('rpType').value, sell = $('rpSellR').checked;
+    $('rpPriceL').hidden = t === 'market';
+    if (t !== 'market' && rp && !$('rpPrice').value) $('rpPrice').value = rp.ds.c[rp.cur];
+    $('rpGo').textContent = (sell ? 'Sell ' : 'Buy ') + (t === 'market' ? 'at market' : t);
+    $('rpGo').className = 'btn rpgo ' + (sell ? 'sell' : 'buy');
+    var r = $('rpSize').value === 'risk'; $('rpQtyL').firstChild.textContent = r ? 'Risk, USD' : 'Contracts';
   }
   function wireReplay() {
     $('mdFile').addEventListener('change', function () { importCandles(this.files && this.files[0]); });
     $('mdDemo').addEventListener('click', addDemo);
     $('dlSrc').addEventListener('change', dlFill); $('dlGo').addEventListener('click', runDownload); dlFill();
     try { $('dlKey').value = localStorage.getItem('tn-td-key') || ''; } catch (e) {}
+    $('sesNew').addEventListener('click', function () { openSesDlg(); });
+    $('sesForm').addEventListener('submit', saveSesForm);
+    $('sesX').addEventListener('click', function () { $('sesDlg').close(); }); $('sesCancel').addEventListener('click', function () { $('sesDlg').close(); });
+    $('sData').addEventListener('change', function () { sesFillDates(true); });
+    $('sBal').addEventListener('input', sesPresets);
     $('rpX').addEventListener('click', closeReplay);
     $('rpDlg').addEventListener('cancel', function (ev) { ev.preventDefault(); closeReplay(); });
-    $('rpStep').addEventListener('click', function () { rpPause(); rpAdvanceTo(rp.cur + 1); });
+    $('rpStep').addEventListener('click', function () { rpPause(); rpAdvanceTo(rp.cur + (Number($('rpStepN').value) || 1)); });
     $('rpNext').addEventListener('click', function () {
       rpPause();
       var k = rpBarAt(rp.cur); rpAdvanceTo(rp.en[k] > rp.cur ? rp.en[k] : (rp.en[k + 1] !== undefined ? rp.en[k + 1] : rp.cur));
     });
     $('rpPlay').addEventListener('click', function () {
       if (rp.timer) { rpPause(); rpStatus(); return; }
-      rp.timer = setInterval(function () { if (!rp || rp.cur >= rp.ds.t.length - 1) { rpPause(); if (rp) rpStatus(); return; } rpAdvanceTo(rp.cur + 1); if (!rp.pos && rp.timer === 0) return; }, Number($('rpSpeed').value) || 350);
+      rp.timer = setInterval(function () { if (!rp || rp.cur >= rp.hi) { rpPause(); if (rp) rpStatus(); return; } var before = rp.opens.length; rpAdvanceTo(rp.cur + 1); if (rp.opens.length < before) rpPause(); }, Number($('rpSpeed').value) || 350);
       rpStatus();
     });
     $('rpSpeed').addEventListener('change', function () { if (rp && rp.timer) { rpPause(); $('rpPlay').click(); } });
     $('rpTf').addEventListener('change', function () { rpSetTf(Number(this.value)); });
-    $('rpDay').addEventListener('click', function () { rpStartDay(null, true); });
-    $('rpDate').addEventListener('change', function () { if (this.value) rpStartDay(this.value, false); });
+    $('rpGoto').addEventListener('click', function () { rpGoto($('rpDate').value); });
+    $('rpDate').addEventListener('change', function () { rpGoto(this.value); });
+    $('rpSlide').addEventListener('input', function () { var v = Number(this.value); rpPause(); if (v > rp.cur) rpAdvanceTo(v); else this.value = rp.cur; });
     $('rpZoomIn').addEventListener('click', function () { rp.n = Math.max(20, Math.round(rp.n * 0.75)); rpDraw(); });
     $('rpZoomOut').addEventListener('click', function () { rp.n = Math.min(400, Math.round(rp.n / 0.75)); rpDraw(); });
-    $('rpBuy').addEventListener('click', function () { rpPlace('long'); });
-    $('rpSell').addEventListener('click', function () { rpPlace('short'); });
-    $('rpFlat').addEventListener('click', function () { if (rp && rp.pos) rpClose(rp.ds.c[rp.cur], rp.cur, 'Manual'); });
+    ['rpType', 'rpBuyR', 'rpSellR', 'rpSize'].forEach(function (i) { $(i).addEventListener('change', rpOrderUi); });
+    $('rpGo').addEventListener('click', rpOrder);
+    $('rpAllOut').addEventListener('click', function () { if (rp) rpCloseAll('Manual'); });
+    document.querySelectorAll('#rpDlg [role=tab]').forEach(function (b) { b.addEventListener('click', function () { rp.tab = b.getAttribute('data-tab'); rpTabs(); rpPane(statsOf(sesTrades(rp.ses.id), rp.ses.bal)); }); });
     window.addEventListener('resize', function () { if (rp) rpDraw(); });
     document.addEventListener('keydown', function (ev) {
       if (!rp || !$('rpDlg').open || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return;
@@ -2185,7 +2504,7 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
   }
 
   function renderBacktest() {
-    renderMarket();
+    renderMarket(); renderSessions();
     var list = btList().sort(function (a, b) { return (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')) || a.created - b.created; });
     $('btIntro').hidden = list.length > 0;
     var w = list.filter(function (e) { return e.pnl > 0; }), l = list.filter(function (e) { return e.pnl < 0; });
@@ -2368,7 +2687,7 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
       created: old ? old.created : Date.now(), updated: Date.now()
     };
     if (draft.bt) {
-      e.bt = 1; e.cv = $('eCv').value; e.qty = Number($('eQty').value) || 1;
+      e.bt = 1; if (old && old.ses) e.ses = old.ses; e.cv = $('eCv').value; e.qty = Number($('eQty').value) || 1;
       var calcd = btCalc();
       ['eEnt:ent', 'eExt:ext', 'eStop:stop'].forEach(function (k) { var p = k.split(':'), v = $(p[0]).value; if (v !== '' && isFinite(v)) e[p[1]] = Number(v); });
       if (calcd && calcd.r !== null) e.r = calcd.r;
@@ -2560,7 +2879,7 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
       created: isFinite(e.created) ? Number(e.created) : Date.now(), updated: isFinite(e.updated) ? Number(e.updated) : Date.now()
     };
     if (e.bt) {
-      o.bt = 1;
+      o.bt = 1; if (typeof e.ses === 'string') o.ses = e.ses.slice(0, 60);
       ['ent', 'ext', 'stop', 'qty', 'r'].forEach(function (k) { if (e[k] !== undefined && e[k] !== '' && e[k] !== null && isFinite(e[k])) o[k] = Number(e[k]); });
       if (typeof e.cv === 'string' && CONTRACTS[e.cv]) o.cv = e.cv;
     }
@@ -2964,6 +3283,7 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
       (await dbAll('tombs')).forEach(function (t) { if (t && t.id) tombs[t.id] = t; });
       (await dbAll('entries')).forEach(function (e) { var ce = cleanEntry(e); if (ce) entries[ce.id] = ce; });
       var dsm = await dbGet('kv', 'datasets'); datasets = Array.isArray(dsm) ? dsm : [];
+      var ssm = await dbGet('kv', 'sessions'); sessions = Array.isArray(ssm) ? ssm : [];
     } catch (e) { setWarn('Could not read your saved data.'); }
   }
   async function offerLegacy() {
