@@ -585,6 +585,66 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
 .srcsw { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 4px; }
 .srcsw button { background: var(--bg); color: var(--fg); border: 0; padding: 8px 14px; font-size: 13px; cursor: pointer; }
 .srcsw button[aria-pressed=true] { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+dialog.full { width: 100vw; height: 100dvh; max-width: none; max-height: none; border-radius: 0; border: 0; }
+.tz { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; height: 100dvh; background: var(--surface); }
+.tzTop, .tzBar, .tzPlay { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--line); min-width: 0; }
+.tzTop { padding-top: calc(6px + env(safe-area-inset-top, 0px)); }
+.tzTop .rphead { min-width: 0; }
+.tzTop .rphead h2 { font: 600 14px var(--font-display); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 30vw; }
+.tzDate { border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; background: var(--bg); }
+.tzTop .rpslide { flex: 1 1 120px; max-width: 320px; min-width: 60px; }
+.tzBar { flex-wrap: wrap; row-gap: 4px; }
+.tzGrow { flex: 1 1 0; }
+.tzl { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.tzl select, .tzl input, .tzPlay select, .tzPlay input[type=number] { padding: 6px 8px; font-size: 13px; width: auto; }
+.tzb { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; min-width: 34px; height: 34px; padding: 0 8px; font-size: 16px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.tzb.txt { font-size: 13px; padding: 0 12px; }
+.tzb.big { width: 44px; height: 40px; background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent); }
+.tzb:hover { border-color: var(--accent); }
+.tzb:disabled { opacity: .4; cursor: not-allowed; }
+.tzb.on, .tzb[aria-expanded=true] { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent); }
+.tzmenu { position: relative; }
+.tzpop { position: absolute; z-index: 5; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .4); display: grid; gap: 8px; min-width: 190px; }
+#rpIndMenu { top: 40px; left: 0; }
+#rpIndMenu label { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+.tzMain { display: grid; grid-template-columns: 44px minmax(0, 1fr); min-height: 0; position: relative; }
+.tzMain.jrn { grid-template-columns: 44px minmax(0, 1fr) 300px; }
+.tzTools { display: flex; flex-direction: column; gap: 6px; padding: 8px 4px; border-right: 1px solid var(--line); overflow-y: auto; align-items: center; }
+.tzTools .tzb { width: 34px; padding: 0; }
+.tzMain .rpchartwrap { height: 100%; min-height: 200px; border: 0; border-radius: 0; position: relative; }
+.tzMain .rpchartwrap canvas { cursor: crosshair; touch-action: none; }
+.tzMain .rpchartwrap.pan canvas { touch-action: pan-y; }
+#rpOrderBox { top: 8px; right: 70px; width: 300px; max-width: calc(100% - 16px); max-height: calc(100% - 16px); overflow: auto; }
+.tzJrn { border-left: 1px solid var(--line); display: grid; grid-template-rows: auto auto minmax(0, 1fr); min-height: 0; background: var(--surface); }
+.tzJh { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; }
+.tzJt { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 0 12px 8px; }
+.tzJt button { border: 1px solid var(--line); background: var(--bg); color: var(--fg); padding: 8px; font-size: 13px; cursor: pointer; }
+.tzJt button:first-child { border-radius: 8px 0 0 8px; } .tzJt button:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
+.tzJt button[aria-selected=true] { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+.tzJrn textarea { width: calc(100% - 24px); box-sizing: border-box; margin: 0 12px 12px; min-height: 0; height: calc(100% - 12px); resize: none; font-size: 14px; }
+.tzPlay { border-top: 1px solid var(--line); border-bottom: 0; flex-wrap: wrap; row-gap: 6px; }
+.tzspd { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; min-width: 130px; }
+.tzspd input { width: 90px; accent-color: var(--accent); }
+.tzPlay input[type=number] { width: 80px; }
+.tzbuy, .tzsell { border: 0; color: #fff; font: 600 14px var(--font-body, inherit); padding: 0 22px; height: 36px; border-radius: 8px; cursor: pointer; }
+.tzbuy { background: var(--good); } .tzsell { background: var(--bad); }
+.tzbuy:disabled, .tzsell:disabled { opacity: .4; cursor: not-allowed; }
+.tzMsg { margin: 0; padding: 2px 12px; min-height: 18px; font-size: 12px; }
+.tzPos { border-top: 1px solid var(--line); max-height: 28dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.tzPos .rppane { overflow: auto; padding: 0 12px 8px; }
+.tzPos.collapsed .rppane { display: none; }
+.tzPos .rptabs { padding: 0 8px; }
+.tzstats { margin-left: auto; display: flex; gap: 16px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.tzstats b { color: var(--fg); }
+.tzPos .rptabs #rpAllOut { margin-left: 0; }
+@media (max-width: 760px) {
+  .tzTop .rphead h2 { max-width: 22vw; }
+  .tzMain.jrn { grid-template-columns: 44px minmax(0, 1fr); }
+  .tzMain .tzJrn { position: absolute; inset: 0 0 0 44px; z-index: 6; }
+  .tzstats { display: none; }
+  .tzPos { max-height: 34dvh; }
+  .tzl input[type=date] { width: 128px; }
+}
 .rporders { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 .rporders .btn { min-height: 48px; font-size: 15px; }
 .btn.buy { color: var(--good); border-color: var(--good); background: var(--good-bg); }
@@ -887,53 +947,56 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
   </form>
 </dialog>
 
-<dialog id="rpDlg" class="wide" aria-labelledby="rpTitle">
-  <div class="dlg rp">
-    <div class="dlg-h">
+<dialog id="rpDlg" class="full" aria-labelledby="rpTitle">
+  <div class="tz">
+    <header class="tzTop">
+      <button type="button" class="tzb" id="rpX" aria-label="Save and leave the session" title="Back">←</button>
       <div class="rphead"><h2 id="rpTitle">Session</h2><span class="rpsub" id="rpSub"></span></div>
-      <span class="rpclock" id="rpClock"></span>
-      <button type="button" class="btn" id="rpX">Close</button>
+      <div class="tzDate" id="rpClock" aria-live="off"></div>
+      <input type="range" id="rpSlide" class="rpslide" min="0" max="1" step="1" value="0" aria-label="Replay position. Drag right to move forward">
+      <button type="button" class="tzb" id="rpFs" aria-label="Full screen" title="Full screen">⛶</button>
+    </header>
+    <div class="tzBar">
+      <label class="tzl" for="rpTf">Chart<select id="rpTf"></select></label>
+      <div class="tzmenu">
+        <button type="button" class="tzb txt" id="rpInd" aria-expanded="false">Indicators</button>
+        <div class="tzpop" id="rpIndMenu" hidden></div>
+      </div>
+      <label class="tzl" for="rpDate">Go to<input type="date" id="rpDate"></label>
+      <button type="button" class="tzb txt" id="rpGoto">Go</button>
+      <button type="button" class="tzb" id="rpUndo" aria-label="Undo drawing" title="Undo">↶</button>
+      <button type="button" class="tzb" id="rpRedo" aria-label="Redo drawing" title="Redo">↷</button>
+      <button type="button" class="tzb" id="rpZoomOut" aria-label="Show more candles" title="Zoom out">−</button>
+      <button type="button" class="tzb" id="rpZoomIn" aria-label="Show fewer candles" title="Zoom in">+</button>
+      <span class="tzGrow"></span>
+      <button type="button" class="tzb txt" id="rpSave">Save</button>
+      <button type="button" class="tzb" id="rpShot" aria-label="Download a picture of the chart" title="Download chart picture">⌾</button>
+      <button type="button" class="tzb txt" id="rpOrdSet" aria-expanded="false">Order settings</button>
+      <button type="button" class="tzb txt" id="rpJrnBtn" aria-expanded="false">Journal</button>
     </div>
-    <div class="rpb">
-      <div class="rpmain">
-        <div class="rpleft">
-          <div class="rptools">
-            <label for="rpTf">Chart<select id="rpTf"></select></label>
-            <label for="rpSpeed">Speed
-              <select id="rpSpeed"><option value="900">Slow</option><option value="350" selected>Normal</option><option value="110">Fast</option><option value="30">Very fast</option></select>
-            </label>
-            <label for="rpStepN">Step size
-              <select id="rpStepN"><option value="1">1 candle</option><option value="5">5 candles</option><option value="10">10 candles</option><option value="30">30 candles</option><option value="60">60 candles</option></select>
-            </label>
-            <label for="rpDate">Go to day<input type="date" id="rpDate"></label>
-            <button type="button" class="btn small" id="rpGoto">Go</button>
-            <div class="rpbtns">
-              <button type="button" class="btn small" id="rpZoomOut" aria-label="Show more candles">−</button>
-              <button type="button" class="btn small" id="rpZoomIn" aria-label="Show fewer candles">+</button>
-            </div>
-          </div>
-          <div class="rpchartwrap"><canvas id="rpCanvas" role="img" aria-label="Price chart"></canvas></div>
-          <input type="range" id="rpSlide" class="rpslide" min="0" max="1" step="1" value="0" aria-label="Replay position. Drag right to move forward">
-          <div class="rpctl">
-            <button type="button" class="btn" id="rpStep">Step</button>
-            <button type="button" class="btn" id="rpNext">Next candle</button>
-            <button type="button" class="primary" id="rpPlay">Play</button>
-          </div>
-        </div>
-        <div class="rpright" id="rpOrderBox">
-          <fieldset class="seg" aria-label="Buy or sell">
-            <input type="radio" name="rpSide" id="rpBuyR" value="long" checked><label for="rpBuyR" class="w">Buy</label>
-            <input type="radio" name="rpSide" id="rpSellR" value="short"><label for="rpSellR" class="l">Sell</label>
-          </fieldset>
+    <div class="tzMain">
+      <div class="tzTools" id="rpTools" role="toolbar" aria-label="Drawing tools">
+        <button type="button" class="tzb on" data-tool="cursor" aria-label="Crosshair" title="Crosshair">✛</button>
+        <button type="button" class="tzb" data-tool="line" aria-label="Trend line" title="Trend line">╱</button>
+        <button type="button" class="tzb" data-tool="hline" aria-label="Horizontal line" title="Horizontal line">—</button>
+        <button type="button" class="tzb" data-tool="rect" aria-label="Box" title="Box">▭</button>
+        <button type="button" class="tzb" data-tool="ruler" aria-label="Measure" title="Measure">↔</button>
+        <button type="button" class="tzb" data-tool="erase" aria-label="Eraser. Tap a drawing to delete it" title="Eraser">⌫</button>
+        <button type="button" class="tzb" id="rpClear" aria-label="Delete all drawings" title="Delete all drawings">🗑</button>
+      </div>
+      <div class="rpchartwrap">
+        <canvas id="rpCanvas" role="img" aria-label="Price chart"></canvas>
+        <div class="rpright tzpop" id="rpOrderBox" hidden>
+          <b>Order settings</b>
+          <p class="hint">The Buy and Sell buttons at the bottom use these settings.</p>
           <div class="rp2">
             <label for="rpType">Order<select id="rpType"><option value="market">Market</option><option value="limit">Limit</option><option value="stop">Stop</option></select></label>
             <label for="rpPrice" id="rpPriceL" hidden>Price<input type="number" id="rpPrice" step="any" inputmode="decimal"></label>
           </div>
           <div class="rp2">
             <label for="rpCv">Contract<select id="rpCv"></select></label>
-            <label for="rpSize">Size by<select id="rpSize"><option value="qty">Contracts</option><option value="risk">Risk, USD</option></select></label>
+            <label for="rpSize">QTY means<select id="rpSize"><option value="qty">Contracts</option><option value="risk">Risk, USD</option></select></label>
           </div>
-          <label for="rpQty" id="rpQtyL">Contracts<input type="number" id="rpQty" min="1" step="1" value="1" inputmode="decimal"></label>
           <div class="rp2 rpu">
             <label for="rpSl">Stop loss<input type="number" id="rpSl" min="0" step="any" value="15" inputmode="decimal"></label>
             <label for="rpSlU">Unit<select id="rpSlU"><option value="pts">Points</option><option value="price">Price</option><option value="usd">USD</option></select></label>
@@ -946,19 +1009,42 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
           </div>
           <label for="rpComm">Fees per contract<input type="number" id="rpComm" min="0" step="0.01" value="0" inputmode="decimal"></label>
           <label class="rpchk" for="rpJournal"><input type="checkbox" id="rpJournal"> Open the journal when a trade closes</label>
-          <button type="button" class="btn buy rpgo" id="rpGo">Buy</button>
         </div>
       </div>
-      <p class="msg" id="rpMsg" role="status"></p>
+      <aside class="tzJrn" id="rpJrn" hidden aria-label="Journal">
+        <div class="tzJh"><b>Journal</b><button type="button" class="tzb" id="rpJrnX" aria-label="Close journal">✕</button></div>
+        <div class="tzJt" role="tablist">
+          <button type="button" role="tab" id="rpJtS" aria-selected="true">Session notes</button>
+          <button type="button" role="tab" id="rpJtT" aria-selected="false">Trade notes</button>
+        </div>
+        <textarea id="rpNoteS" aria-label="Session notes" placeholder="Notes for this whole session"></textarea>
+        <textarea id="rpNoteT" aria-label="Trade notes" placeholder="Notes for your next trade. They are saved on it when it closes." hidden></textarea>
+      </aside>
+    </div>
+    <div class="tzPlay">
+      <label class="tzspd" for="rpSpeed"><span id="rpSpeedL">3x</span><input type="range" id="rpSpeed" min="1" max="10" step="1" value="3" aria-label="Replay speed"></label>
+      <button type="button" class="tzb" id="rpNext" aria-label="Next candle" title="Next candle">⏭</button>
+      <button type="button" class="tzb big" id="rpPlay" aria-label="Play">▶</button>
+      <button type="button" class="tzb" id="rpStep" aria-label="Step forward" title="Step forward">⏩</button>
+      <select id="rpStepN" aria-label="Step size"><option value="1">1 candle</option><option value="5">5 candles</option><option value="10">10 candles</option><option value="30">30 candles</option><option value="60">60 candles</option></select>
+      <span class="tzGrow"></span>
+      <input type="number" id="rpQty" min="1" step="1" value="1" inputmode="decimal" placeholder="QTY" aria-label="Quantity">
+      <button type="button" class="tzbuy" id="rpBuy">Buy</button>
+      <button type="button" class="tzsell" id="rpSell">Sell</button>
+    </div>
+    <p class="msg tzMsg" id="rpMsg" role="status"></p>
+    <section class="tzPos" id="rpPosBox">
       <div class="rptabs" role="tablist" aria-label="Positions">
-        <button type="button" role="tab" data-tab="open" id="rpTabOpen">Open</button>
         <button type="button" role="tab" data-tab="orders" id="rpTabOrders">Orders</button>
-        <button type="button" role="tab" data-tab="closed" id="rpTabClosed">Closed</button>
+        <button type="button" role="tab" data-tab="open" id="rpTabOpen">Open Positions</button>
+        <button type="button" role="tab" data-tab="closed" id="rpTabClosed">Closed Positions</button>
         <button type="button" role="tab" data-tab="details" id="rpTabDetails">Details</button>
+        <span class="tzstats"><span>Current balance: <b id="rpBal"></b></span><span>Realized P&amp;L: <b id="rpReal"></b></span><span>Unrealized P&amp;L: <b id="rpUnreal"></b></span></span>
         <button type="button" class="btn small" id="rpAllOut">Close all</button>
+        <button type="button" class="tzb" id="rpPosToggle" aria-label="Collapse positions" aria-expanded="true">⌄</button>
       </div>
       <div id="rpPane" class="rppane"></div>
-    </div>
+    </section>
   </div>
 </dialog>
 
@@ -2179,6 +2265,22 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
     return { t: ds.t[a], o: o, h: h, l: l, c: c, a: a, z: z };
   }
   function rpCss(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888'; }
+  var IND = { ema9: ['EMA 9', 'ema', 9, '#f5a623'], ema21: ['EMA 21', 'ema', 21, '#4aa3ff'], ema50: ['EMA 50', 'ema', 50, '#c678dd'], sma200: ['SMA 200', 'sma', 200, '#e06c75'] };
+  function rpIndSeries(def, kFirst, kLast) {
+    var per = def[2], w = Math.max(0, kFirst - per * 4), vals = [], ema = null, win = [], sum = 0, out = [];
+    for (var k = w; k <= kLast; k++) {
+      var c = rpBar(k, rp.cur).c;
+      if (def[1] === 'ema') { ema = ema === null ? c : ema + (c - ema) * 2 / (per + 1); vals.push(k - w >= per - 1 ? ema : null); }
+      else { win.push(c); sum += c; if (win.length > per) sum -= win.shift(); vals.push(win.length === per ? sum / per : null); }
+    }
+    for (var j = kFirst; j <= kLast; j++) out.push(vals[j - w]);
+    return out;
+  }
+  function rpPt(d) { var v = rp.view; return [v.L + v.sw * (rpBarAt(d.idx) - v.kFirst + 0.5), v.T + v.ch * (1 - (d.price - v.lo) / (v.hi - v.lo))]; }
+  function rpToData(pt) {
+    var v = rp.view, k = Math.max(v.kFirst, Math.min(v.kLast, v.kFirst + Math.floor((pt.x - v.L) / v.sw)));
+    return { idx: rp.st[k], price: +(v.lo + (v.hi - v.lo) * (1 - (pt.y - v.T) / v.ch)).toFixed(rp.dec) };
+  }
   function rpDraw(forShot) {
     if (!rp) return;
     var cv = $('rpCanvas'), wrap = cv.parentNode, dpr = window.devicePixelRatio || 1;
@@ -2194,7 +2296,8 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
     rp.opens.forEach(function (p) { [p.entry, p.stop, p.tgt].forEach(function (v) { if (v != null) { if (v < lo) lo = v; if (v > hi) hi = v; } }); });
     rp.orders.forEach(function (o) { if (o.price < lo) lo = o.price; if (o.price > hi) hi = o.price; });
     var padv = (hi - lo) * 0.08 || 1; lo -= padv; hi += padv;
-    var L = 6, R = 62, T = 10, B = 22, cw = W - L - R, ch = H - T - B, slots = N + 4, sw = cw / slots;
+    var L = 6, R = 62, T = 40, B = 22, cw = W - L - R, ch = H - T - B, slots = N + 4, sw = cw / slots;
+    rp.view = { L: L, T: T, cw: cw, ch: ch, sw: sw, kFirst: kFirst, kLast: kLast, lo: lo, hi: hi, W: W, H: H };
     var Y = function (v) { return T + ch * (1 - (v - lo) / (hi - lo)); };
     var step = niceStep((hi - lo) / 5);
     g.font = '11px Inter, system-ui, sans-serif'; g.textBaseline = 'middle';
@@ -2203,23 +2306,27 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
       g.fillStyle = mut; g.textAlign = 'left'; g.fillText(v.toLocaleString('en-US', { maximumFractionDigits: rp.dec }), L + cw + 6, Y(v));
     }
     g.textBaseline = 'alphabetic'; g.textAlign = 'center';
-    var every = Math.max(1, Math.round(bars.length / 6)), prevDay = '';
+    var every = Math.max(1, Math.round(bars.length / 6)), prevDay = '', lastLx = -999;
     bars.forEach(function (b, i) {
       var x = L + sw * (i + 0.5), body = Math.max(1, sw * 0.62), col = b.c >= b.o ? up : dn;
       g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 1;
       g.beginPath(); g.moveTo(Math.round(x) + .5, Y(b.h)); g.lineTo(Math.round(x) + .5, Y(b.l)); g.stroke();
       var y1 = Y(Math.max(b.o, b.c)), y2 = Y(Math.min(b.o, b.c)); g.fillRect(x - body / 2, y1, body, Math.max(1, y2 - y1));
       var dd = dayOfT(b.t), newDay = dd !== prevDay && i > 0;
-      if (newDay || (i % every === 0 && !(i + 1 < bars.length && dayOfT(bars[Math.min(bars.length - 1, i + 2)].t) !== dd && every > 2 && i > bars.length - every))) { g.fillStyle = mut; g.fillText(newDay ? shortDate(dd) : fmtClock(b.t), x, H - 6); }
+      if ((newDay || (i % every === 0 && !(i + 1 < bars.length && dayOfT(bars[Math.min(bars.length - 1, i + 2)].t) !== dd && every > 2 && i > bars.length - every))) && x - lastLx > 46) { g.fillStyle = mut; g.fillText(newDay ? shortDate(dd) : fmtClock(b.t), x, H - 6); lastLx = x; }
       prevDay = dd;
     });
+    g.save(); g.beginPath(); g.rect(L, T, cw, ch); g.clip();
+    var legend = [];
+    Object.keys(IND).forEach(function (key) {
+      if (!rp.ind[key]) return;
+      var def = IND[key], vals = rpIndSeries(def, kFirst, kLast); legend.push([def[0], def[3]]);
+      g.strokeStyle = def[3]; g.lineWidth = 1.4; g.beginPath(); var started = false;
+      vals.forEach(function (val, i) { if (val === null) return; var x = L + sw * (i + 0.5), y = Y(val); if (!started) { g.moveTo(x, y); started = true; } else g.lineTo(x, y); });
+      g.stroke();
+    });
     var lastB = bars[bars.length - 1];
-    g.setLineDash([2, 3]); g.strokeStyle = mut; g.beginPath(); g.moveTo(L, Y(lastB.c) + .5); g.lineTo(L + cw, Y(lastB.c) + .5); g.stroke(); g.setLineDash([]);
-    var tag = function (price, color, text) {
-      var yy = Y(price); g.fillStyle = color; g.fillRect(L + cw + 2, yy - 9, R - 2, 18);
-      g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '600 11px Inter, system-ui, sans-serif'; g.fillText(text, L + cw + 6, yy);
-    };
-    tag(lastB.c, lastB.c >= lastB.o ? up : dn, lastB.c.toLocaleString('en-US', { maximumFractionDigits: rp.dec }));
+    g.setLineDash([2, 3]); g.strokeStyle = mut; g.lineWidth = 1; g.beginPath(); g.moveTo(L, Y(lastB.c) + .5); g.lineTo(L + cw, Y(lastB.c) + .5); g.stroke(); g.setLineDash([]);
     var hline = function (price, color, dash, label) {
       g.strokeStyle = color; g.lineWidth = 1.5; g.setLineDash(dash); g.beginPath(); g.moveTo(L, Y(price) + .5); g.lineTo(L + cw, Y(price) + .5); g.stroke(); g.setLineDash([]);
       g.fillStyle = color; g.font = '600 11px Inter, system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText(label, L + 6, Y(price) - 3);
@@ -2238,19 +2345,112 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
       else { g.moveTo(x, y); g.lineTo(x - s, y - s * 1.6); g.lineTo(x + s, y - s * 1.6); }
       g.closePath(); g.fill();
     });
+    var shapes = rp.draws.slice(); if (rp.drag) shapes.push(rp.drag);
+    shapes.forEach(function (s) {
+      var a = rpPt(s.a), b = s.b ? rpPt(s.b) : a;
+      g.strokeStyle = '#f5a623'; g.fillStyle = '#f5a623'; g.lineWidth = 1.6;
+      if (s.type === 'hline') { g.beginPath(); g.moveTo(L, a[1] + .5); g.lineTo(L + cw, a[1] + .5); g.stroke(); }
+      else if (s.type === 'line') { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+      else if (s.type === 'rect') { g.globalAlpha = .16; g.fillRect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])); g.globalAlpha = 1; g.strokeRect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])); }
+    });
+    var rl = rp.drag && rp.drag.type === 'ruler' ? rp.drag : rp.ruler;
+    if (rl && rl.b) {
+      var ra = rpPt(rl.a), rb = rpPt(rl.b), dpt = round2(rl.b.price - rl.a.price), bars2 = Math.abs(rpBarAt(rl.b.idx) - rpBarAt(rl.a.idx)), pc = rl.a.price ? (dpt / rl.a.price * 100) : 0;
+      g.strokeStyle = dpt >= 0 ? up : dn; g.fillStyle = g.strokeStyle; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(ra[0], ra[1]); g.lineTo(rb[0], rb[1]); g.stroke(); g.setLineDash([]);
+      var txt = (dpt >= 0 ? '+' : '') + dpt + ' pts (' + (pc >= 0 ? '+' : '') + pc.toFixed(2) + '%) · ' + bars2 + ' bars', tw = g.measureText(txt).width + 14, tx = Math.min(Math.max(rb[0] + 8, L), L + cw - tw), ty = Math.max(T + 4, Math.min(rb[1] - 24, T + ch - 26));
+      g.fillRect(tx, ty, tw, 20); g.fillStyle = '#fff'; g.font = '600 11px Inter, system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, tx + 7, ty + 10);
+    }
+    g.restore();
+    var tag = function (price, color, text) {
+      var yy = Y(price); g.fillStyle = color; g.fillRect(L + cw + 2, yy - 9, R - 2, 18);
+      g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '600 11px Inter, system-ui, sans-serif'; g.fillText(text, L + cw + 6, yy);
+    };
+    tag(lastB.c, lastB.c >= lastB.o ? up : dn, lastB.c.toLocaleString('en-US', { maximumFractionDigits: rp.dec }));
+    rp.draws.forEach(function (s) { if (s.type === 'hline') tag(s.a.price, '#f5a623', s.a.price.toLocaleString('en-US', { maximumFractionDigits: rp.dec })); });
+    var m = rp.mouse, hb = lastB;
+    if (m && !forShot && m.x >= L && m.x <= L + cw && m.y >= T && m.y <= T + ch) {
+      var hk = Math.min(kLast, kFirst + Math.floor((m.x - L) / sw)); hb = rpBar(hk, rp.cur);
+      g.setLineDash([4, 4]); g.strokeStyle = mut; g.lineWidth = 1; g.beginPath(); g.moveTo(L, Math.round(m.y) + .5); g.lineTo(L + cw, Math.round(m.y) + .5); g.moveTo(Math.round(m.x) + .5, T); g.lineTo(Math.round(m.x) + .5, T + ch); g.stroke(); g.setLineDash([]);
+      var pr = lo + (hi - lo) * (1 - (m.y - T) / ch);
+      g.fillStyle = mut; g.fillRect(L + cw + 2, m.y - 9, R - 2, 18); g.fillStyle = bg; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '600 11px Inter, system-ui, sans-serif';
+      g.fillText(pr.toLocaleString('en-US', { maximumFractionDigits: rp.dec }), L + cw + 6, m.y);
+      var tl = shortDate(dayOfT(hb.t)) + ' ' + fmtClock(hb.t), tw2 = g.measureText(tl).width + 12;
+      g.fillStyle = mut; g.fillRect(Math.min(Math.max(m.x - tw2 / 2, L), L + cw - tw2), H - B + 2, tw2, 18); g.fillStyle = bg; g.textAlign = 'center'; g.fillText(tl, Math.min(Math.max(m.x, L + tw2 / 2), L + cw - tw2 / 2), H - B + 11);
+    }
+    g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.font = '600 13px Inter, system-ui, sans-serif'; g.fillStyle = fg;
+    var head = rp.ds.symbol + ' · ' + tfLabel(rp.tf), hw = g.measureText(head + '  ').width; g.fillText(head, L + 8, 18);
+    g.font = '12px Inter, system-ui, sans-serif'; var hx = L + 8 + hw, ch2 = round2(hb.c - hb.o), hc = hb.c >= hb.o ? up : dn;
+    [['O', hb.o], ['H', hb.h], ['L', hb.l], ['C', hb.c]].forEach(function (x) { g.fillStyle = mut; g.fillText(x[0], hx, 18); hx += 11; g.fillStyle = hc; var t2 = x[1].toLocaleString('en-US', { maximumFractionDigits: rp.dec }); g.fillText(t2, hx, 18); hx += g.measureText(t2).width + 10; });
+    g.fillStyle = hc; g.fillText((ch2 >= 0 ? '+' : '') + ch2, hx, 18);
+    var lx = L + 8; legend.forEach(function (x) { g.fillStyle = x[1]; g.fillRect(lx, 28, 10, 3); g.fillStyle = mut; g.fillText(x[0], lx + 14, 32); lx += g.measureText(x[0]).width + 30; });
     g.strokeStyle = line; g.strokeRect(.5, .5, W - 1, H - 1);
     rpStatus();
+  }
+  function rpPush() { rp.undo.push(JSON.stringify(rp.draws)); if (rp.undo.length > 60) rp.undo.shift(); rp.redo = []; }
+  function rpUndoDo(back) {
+    var from = back ? rp.undo : rp.redo, to = back ? rp.redo : rp.undo; if (!from.length) return;
+    to.push(JSON.stringify(rp.draws)); rp.draws = JSON.parse(from.pop()); rpDraw();
+  }
+  function distSeg(p, a, b) {
+    var dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy, t = l2 ? Math.max(0, Math.min(1, ((p.x - a[0]) * dx + (p.y - a[1]) * dy) / l2)) : 0;
+    return Math.hypot(p.x - (a[0] + t * dx), p.y - (a[1] + t * dy));
+  }
+  function rpHit(pt) {
+    for (var i = rp.draws.length - 1; i >= 0; i--) {
+      var s = rp.draws[i], a = rpPt(s.a), b = s.b ? rpPt(s.b) : a;
+      if (s.type === 'hline' && Math.abs(pt.y - a[1]) < 9) return i;
+      if (s.type === 'line' && distSeg(pt, a, b) < 9) return i;
+      if (s.type === 'rect' && pt.x >= Math.min(a[0], b[0]) - 6 && pt.x <= Math.max(a[0], b[0]) + 6 && pt.y >= Math.min(a[1], b[1]) - 6 && pt.y <= Math.max(a[1], b[1]) + 6) return i;
+    }
+    return -1;
+  }
+  function rpPos(ev) { var r = $('rpCanvas').getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; }
+  var rpRaf = 0;
+  function rpSoon() { if (!rpRaf) rpRaf = requestAnimationFrame(function () { rpRaf = 0; if (rp) rpDraw(); }); }
+  function rpPointer(kind, ev) {
+    if (!rp || !rp.view) return;
+    var pt = rpPos(ev), v = rp.view, inside = pt.x >= v.L && pt.x <= v.L + v.cw && pt.y >= v.T && pt.y <= v.T + v.ch;
+    if (kind === 'leave') { rp.mouse = null; rpSoon(); return; }
+    rp.mouse = pt;
+    var tool = rp.tool;
+    if (kind === 'down') {
+      if (!inside) return;
+      if (tool === 'erase') { var h = rpHit(pt); if (h >= 0) { rpPush(); rp.draws.splice(h, 1); rpDraw(); } return; }
+      if (tool === 'cursor') return;
+      var d = rpToData(pt); rp.ruler = null;
+      if (tool === 'hline') { rpPush(); rp.draws.push({ type: 'hline', a: d }); rpDraw(); return; }
+      rp.drag = { type: tool, a: d, b: d }; try { $('rpCanvas').setPointerCapture(ev.pointerId); } catch (e) {}
+    } else if (kind === 'move' && rp.drag) { rp.drag.b = rpToData({ x: Math.max(v.L, Math.min(v.L + v.cw, pt.x)), y: Math.max(v.T, Math.min(v.T + v.ch, pt.y)) }); }
+    else if (kind === 'up' && rp.drag) {
+      var dr = rp.drag; rp.drag = null;
+      var a = rpPt(dr.a), b = rpPt(dr.b);
+      if (dr.type === 'ruler') { if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 3) rp.ruler = dr; }
+      else if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 3) { rpPush(); rp.draws.push(dr); }
+    }
+    rpSoon();
+  }
+  function rpSetToolUi() { document.querySelectorAll('#rpTools [data-tool]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tool') === 'cursor'); }); }
+  function rpSetTool(t) {
+    rp.tool = t; rp.ruler = null; rp.drag = null;
+    document.querySelectorAll('#rpTools [data-tool]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tool') === t); });
+    rpDraw();
+  }
+  async function rpSaveSession(flash) {
+    var s = rp.ses; s.cur = rp.cur; s.tf = rp.tf; s.draws = rp.draws; s.ind = rp.ind; s.notes = $('rpNoteS').value;
+    await saveSessions(); if (flash) { rpMsg('Session saved.'); }
   }
   function rpOpenPnl(p) { var pts = (rp.ds.c[rp.cur] - p.entry) * (p.side === 'long' ? 1 : -1); return { pts: round2(pts), usd: round2(pts * CONTRACTS[p.cv][1] * p.qty) }; }
   function rpStatus() {
     var ds = rp.ds, t = ds.t[rp.cur], st = statsOf(sesTrades(rp.ses.id), rp.ses.bal);
-    $('rpClock').textContent = new Date(t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) + ' · ' + fmtClock(t);
+    $('rpClock').textContent = new Date(t).toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }) + ' ' + fmtClock(t);
+    $('rpSub').textContent = ds.symbol + ' · ' + tfLabel(rp.tf);
     var fl = round2(rp.opens.reduce(function (a, p) { return a + rpOpenPnl(p).usd; }, 0));
-    $('rpSub').textContent = 'Balance ' + money(st.bal) + ' · Equity ' + money(round2(st.bal + fl)) + (rp.opens.length ? ' (' + money(fl, true) + ' open)' : '');
+    $('rpBal').textContent = money(st.bal); $('rpReal').textContent = money(st.net, true); $('rpUnreal').textContent = money(fl, true);
     var atEnd = rp.cur >= rp.hi;
-    $('rpGo').disabled = atEnd; ['rpStep', 'rpNext', 'rpPlay'].forEach(function (i) { $(i).disabled = atEnd; });
+    ['rpBuy', 'rpSell', 'rpStep', 'rpNext', 'rpPlay'].forEach(function (i) { $(i).disabled = atEnd; });
     $('rpAllOut').disabled = !rp.opens.length;
-    $('rpPlay').textContent = rp.timer ? 'Pause' : 'Play';
+    $('rpPlay').textContent = rp.timer ? '⏸' : '▶'; $('rpPlay').setAttribute('aria-label', rp.timer ? 'Pause' : 'Play');
+    $('rpUndo').disabled = !rp.undo.length; $('rpRedo').disabled = !rp.redo.length;
     $('rpSlide').min = rp.lo; $('rpSlide').max = rp.hi; $('rpSlide').value = rp.cur;
     if (atEnd) rpMsg('End of the session range. Edit the session to extend the dates.');
     rpTabs();
@@ -2260,9 +2460,9 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
   function rpPause() { if (rp && rp.timer) { clearInterval(rp.timer); rp.timer = 0; } }
   function rpTabs() {
     var cnt = { open: rp.opens.length, orders: rp.orders.length, closed: sesTrades(rp.ses.id).length, details: '' };
-    document.querySelectorAll('#rpDlg [role=tab]').forEach(function (b) {
+    document.querySelectorAll('#rpDlg [role=tab][data-tab]').forEach(function (b) {
       var k = b.getAttribute('data-tab'); b.setAttribute('aria-selected', String(rp.tab === k));
-      b.textContent = { open: 'Open', orders: 'Orders', closed: 'Closed', details: 'Details' }[k] + (cnt[k] !== '' ? ' (' + cnt[k] + ')' : '');
+      b.textContent = { open: 'Open Positions', orders: 'Orders', closed: 'Closed Positions', details: 'Details' }[k] + (cnt[k] !== '' ? ' (' + cnt[k] + ')' : '');
     });
   }
   function rpPane(st) {
@@ -2348,9 +2548,9 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
     return { id: uid(), side: sp.side, entry: entry, idx: idx, qty: sp.qty, cv: sp.cv, risk: sp.slD || null, stop: sp.slD ? r4(entry - dir * sp.slD) : null, stopInit: sp.slD ? r4(entry - dir * sp.slD) : null, tgt: sp.tpD ? r4(entry + dir * sp.tpD) : null, comm: sp.comm, trail: sp.trail || null, be: sp.be || null, beDone: false, ext: entry };
   }
   function rpNum(id) { var v = $(id).value; if (v === '' || v == null) return null; v = Number(v); return isFinite(v) && v > 0 ? v : null; }
-  function rpOrder() {
+  function rpOrder(side) {
     if (!rp || rp.cur >= rp.hi) return;
-    var side = $('rpSellR').checked ? 'short' : 'long', type = $('rpType').value, last = rp.ds.c[rp.cur], dir = side === 'long' ? 1 : -1;
+    side = side === 'short' ? 'short' : 'long'; var type = $('rpType').value, last = rp.ds.c[rp.cur], dir = side === 'long' ? 1 : -1;
     var cvk = $('rpCv').value, pv = CONTRACTS[cvk][1], basis = last, bad = function (t) { rpMsg(t, true); };
     if (type !== 'market') {
       basis = Number($('rpPrice').value);
@@ -2386,10 +2586,11 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
     var R = rp, ds = R.ds, dir = p.side === 'long' ? 1 : -1, pv = CONTRACTS[p.cv][1];
     var pts = round2((price - p.entry) * dir), usd = round2(pts * pv * qc - p.comm * qc), r = p.risk ? round2(pts / p.risk) : null;
     R.marks.push({ idx: i, price: price, kind: 'out', side: p.side });
-    rpDraw();
+    rpDraw(true);
+    var tn = $('rpNoteT').value.trim(); $('rpNoteT').value = '';
     var e = {
       id: uid(), date: dayOfT(ds.t[p.idx]), time: fmtClock(ds.t[p.idx]), symbol: ds.symbol, side: p.side, pnl: usd, setup: R.ses.strategy || '', rating: 0, tags: [],
-      notes: R.ses.name + '. In at ' + fmtClock(ds.t[p.idx]) + ', out at ' + fmtClock(ds.t[i]) + ' (' + why + ').', images: [], created: Date.now(), updated: Date.now(),
+      notes: (tn ? tn + '\n\n' : '') + R.ses.name + '. In at ' + fmtClock(ds.t[p.idx]) + ', out at ' + fmtClock(ds.t[i]) + ' (' + why + ').', images: [], created: Date.now(), updated: Date.now(),
       bt: 1, ses: R.ses.id, cv: p.cv, qty: qc, ent: p.entry, ext: price
     };
     if (p.stopInit != null) e.stop = p.stopInit;
@@ -2429,7 +2630,7 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
     var ds = { t: rec.t, o: rec.o, h: rec.h, l: rec.l, c: rec.c, baseMin: meta.baseMin, symbol: meta.symbol }, lo = -1, hi = -1;
     for (var i = 0; i < ds.t.length; i++) { var dd = dayOfT(ds.t[i]); if (lo < 0 && dd >= s.from) lo = i; if (dd <= s.to) hi = i; }
     if (lo < 0 || hi <= lo) { mdMsg('No candles inside this session\'s dates. Edit the session.', true); return; }
-    rp = { ses: s, meta: meta, ds: ds, tf: s.tf || meta.baseMin, dec: meta.dec || 2, lo: lo, hi: hi, cur: Math.min(hi, Math.max(lo, s.cur || lo)), n: 80, opens: [], orders: [], marks: [], timer: 0, tab: 'open' };
+    rp = { ses: s, meta: meta, ds: ds, tf: s.tf || meta.baseMin, dec: meta.dec || 2, lo: lo, hi: hi, cur: Math.min(hi, Math.max(lo, s.cur || lo)), n: 80, opens: [], orders: [], marks: [], timer: 0, tab: 'open', tool: 'cursor', draws: (s.draws || []).slice(), undo: [], redo: [], ind: Object.assign({ ema9: false, ema21: false, ema50: false, sma200: false }, s.ind || {}), drag: null, ruler: null, mouse: null, view: null };
     rpBuildDays();
     var tf = $('rpTf'); tf.textContent = '';
     var tfs = [1, 2, 3, 5, 10, 15, 30, 60, 120, 240].filter(function (m) { return m >= meta.baseMin && m % meta.baseMin === 0; });
@@ -2440,6 +2641,9 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
     cv.value = meta.cv && CONTRACTS[meta.cv] ? meta.cv : (CONTRACTS[meta.symbol] ? meta.symbol : 'NQ');
     $('rpDate').min = dayOfT(ds.t[lo]); $('rpDate').max = dayOfT(ds.t[hi]); $('rpDate').value = '';
     $('rpTitle').textContent = s.name + (meta.demo ? ' (made-up demo prices)' : '');
+    $('rpNoteS').value = s.notes != null ? s.notes : 'Entry criteria:\n\nStop loss:\n\nProfit target:\n'; $('rpNoteT').value = '';
+    rpIndBuild(); rpSetToolUi(); $('rpOrderBox').hidden = true; $('rpIndMenu').hidden = true; $('rpPosBox').classList.remove('collapsed');
+    $('rpSpeedL').textContent = $('rpSpeed').value + 'x'; rpJrnShow(window.innerWidth >= 1100);
     rpOrderUi(); rpMsg('');
     if (!$('rpDlg').open) $('rpDlg').showModal();
     rpDraw(); setTimeout(rpDraw, 60);
@@ -2451,17 +2655,28 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
       if (window.confirm('You have ' + rp.opens.length + ' open trade' + (rp.opens.length > 1 ? 's' : '') + '. Close at the current price and save?')) await rpCloseAll('Manual');
       else return;
     }
-    rp.ses.cur = rp.cur; rp.ses.tf = rp.tf; await saveSessions();
+    await rpSaveSession();
     rp = null; if ($('rpDlg').open) $('rpDlg').close(); renderBacktest();
   }
   function rpOrderUi() {
-    var t = $('rpType').value, sell = $('rpSellR').checked;
+    var t = $('rpType').value;
     $('rpPriceL').hidden = t === 'market';
-    if (t !== 'market' && rp && !$('rpPrice').value) $('rpPrice').value = rp.ds.c[rp.cur];
-    $('rpGo').textContent = (sell ? 'Sell ' : 'Buy ') + (t === 'market' ? 'at market' : t);
-    $('rpGo').className = 'btn rpgo ' + (sell ? 'sell' : 'buy');
-    var r = $('rpSize').value === 'risk'; $('rpQtyL').firstChild.textContent = r ? 'Risk, USD' : 'Contracts';
+    $('rpQty').placeholder = $('rpSize').value === 'risk' ? 'Risk $' : 'QTY';
+    $('rpBuy').textContent = t === 'market' ? 'Buy' : 'Buy ' + t; $('rpSell').textContent = t === 'market' ? 'Sell' : 'Sell ' + t;
   }
+  function rpJrnShow(on) {
+    $('rpJrn').hidden = !on; $('rpJrnBtn').setAttribute('aria-expanded', String(on)); $('rpDlg').querySelector('.tzMain').classList.toggle('jrn', on); setTimeout(function () { if (rp) rpDraw(); }, 30);
+  }
+  function rpIndBuild() {
+    var m = $('rpIndMenu'); m.textContent = '';
+    Object.keys(IND).forEach(function (key) {
+      var lab = el('label'), cb = el('input'); cb.type = 'checkbox'; cb.checked = !!rp.ind[key];
+      cb.addEventListener('change', function () { rp.ind[key] = cb.checked; rpDraw(); });
+      lab.appendChild(cb); var sp = el('span', null, IND[key][0]); sp.style.color = IND[key][3]; lab.appendChild(sp); m.appendChild(lab);
+    });
+  }
+  var SPD = [900, 600, 400, 250, 150, 100, 60, 40, 25, 15];
+  function rpInterval() { return SPD[(Number($('rpSpeed').value) || 3) - 1] || 400; }
   function wireReplay() {
     $('mdFile').addEventListener('change', function () { importCandles(this.files && this.files[0]); });
     $('mdDemo').addEventListener('click', addDemo);
@@ -2481,28 +2696,58 @@ python -c "import yfinance as yf; yf.download('NQ=F', period='60d', interval='5m
     });
     $('rpPlay').addEventListener('click', function () {
       if (rp.timer) { rpPause(); rpStatus(); return; }
-      rp.timer = setInterval(function () { if (!rp || rp.cur >= rp.hi) { rpPause(); if (rp) rpStatus(); return; } var before = rp.opens.length; rpAdvanceTo(rp.cur + 1); if (rp.opens.length < before) rpPause(); }, Number($('rpSpeed').value) || 350);
+      rp.timer = setInterval(function () { if (!rp || rp.cur >= rp.hi) { rpPause(); if (rp) rpStatus(); return; } var before = rp.opens.length; rpAdvanceTo(rp.cur + 1); if (rp.opens.length < before) rpPause(); }, rpInterval());
       rpStatus();
     });
-    $('rpSpeed').addEventListener('change', function () { if (rp && rp.timer) { rpPause(); $('rpPlay').click(); } });
+    $('rpSpeed').addEventListener('input', function () { $('rpSpeedL').textContent = this.value + 'x'; if (rp && rp.timer) { rpPause(); $('rpPlay').click(); } });
     $('rpTf').addEventListener('change', function () { rpSetTf(Number(this.value)); });
     $('rpGoto').addEventListener('click', function () { rpGoto($('rpDate').value); });
     $('rpDate').addEventListener('change', function () { rpGoto(this.value); });
     $('rpSlide').addEventListener('input', function () { var v = Number(this.value); rpPause(); if (v > rp.cur) rpAdvanceTo(v); else this.value = rp.cur; });
     $('rpZoomIn').addEventListener('click', function () { rp.n = Math.max(20, Math.round(rp.n * 0.75)); rpDraw(); });
     $('rpZoomOut').addEventListener('click', function () { rp.n = Math.min(400, Math.round(rp.n / 0.75)); rpDraw(); });
-    ['rpType', 'rpBuyR', 'rpSellR', 'rpSize'].forEach(function (i) { $(i).addEventListener('change', rpOrderUi); });
-    $('rpGo').addEventListener('click', rpOrder);
+    $('rpType').addEventListener('change', function () { if (rp && this.value !== 'market') $('rpPrice').value = rp.ds.c[rp.cur]; rpOrderUi(); });
+    $('rpSize').addEventListener('change', rpOrderUi);
+    $('rpBuy').addEventListener('click', function () { rpOrder('long'); });
+    $('rpSell').addEventListener('click', function () { rpOrder('short'); });
     $('rpAllOut').addEventListener('click', function () { if (rp) rpCloseAll('Manual'); });
-    document.querySelectorAll('#rpDlg [role=tab]').forEach(function (b) { b.addEventListener('click', function () { rp.tab = b.getAttribute('data-tab'); rpTabs(); rpPane(statsOf(sesTrades(rp.ses.id), rp.ses.bal)); }); });
+    document.querySelectorAll('#rpDlg [role=tab][data-tab]').forEach(function (b) { b.addEventListener('click', function () { rp.tab = b.getAttribute('data-tab'); $('rpPosBox').classList.remove('collapsed'); rpTabs(); rpPane(statsOf(sesTrades(rp.ses.id), rp.ses.bal)); }); });
+    $('rpPosToggle').addEventListener('click', function () { var c = $('rpPosBox').classList.toggle('collapsed'); this.setAttribute('aria-expanded', String(!c)); this.textContent = c ? '⌃' : '⌄'; setTimeout(function () { if (rp) rpDraw(); }, 30); });
+    document.querySelectorAll('#rpTools [data-tool]').forEach(function (b) { b.addEventListener('click', function () { rpSetTool(b.getAttribute('data-tool')); }); });
+    $('rpClear').addEventListener('click', function () { if (rp.draws.length && window.confirm('Delete all drawings?')) { rpPush(); rp.draws = []; rpDraw(); } });
+    $('rpUndo').addEventListener('click', function () { rpUndoDo(true); }); $('rpRedo').addEventListener('click', function () { rpUndoDo(false); });
+    $('rpSave').addEventListener('click', function () { rpSaveSession(true); });
+    $('rpShot').addEventListener('click', async function () {
+      rpDraw(true);
+      try {
+        var b = await toBlob($('rpCanvas'), 'image/png'); if (!b) return;
+        var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = rp.ses.name.replace(/[^\w-]+/g, '-') + '-' + Date.now() + '.png';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      } catch (e) {}
+      rpDraw();
+    });
+    $('rpFs').addEventListener('click', function () { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} });
+    if (!document.documentElement.requestFullscreen) $('rpFs').hidden = true;
+    $('rpOrdSet').addEventListener('click', function () { var h = $('rpOrderBox').hidden; $('rpOrderBox').hidden = !h; this.setAttribute('aria-expanded', String(h)); });
+    $('rpInd').addEventListener('click', function () { var h = $('rpIndMenu').hidden; $('rpIndMenu').hidden = !h; this.setAttribute('aria-expanded', String(h)); });
+    $('rpJrnBtn').addEventListener('click', function () { rpJrnShow($('rpJrn').hidden); });
+    $('rpJrnX').addEventListener('click', function () { rpJrnShow(false); });
+    [['rpJtS', 'rpNoteS', 'rpNoteT'], ['rpJtT', 'rpNoteT', 'rpNoteS']].forEach(function (x) {
+      $(x[0]).addEventListener('click', function () { $(x[1]).hidden = false; $(x[2]).hidden = true; $('rpJtS').setAttribute('aria-selected', String(x[0] === 'rpJtS')); $('rpJtT').setAttribute('aria-selected', String(x[0] === 'rpJtT')); });
+    });
+    var nt = 0; $('rpNoteS').addEventListener('input', function () { clearTimeout(nt); nt = setTimeout(function () { if (rp) rpSaveSession(); }, 700); });
+    var cvEl = $('rpCanvas');
+    ['down', 'move', 'up'].forEach(function (k) { cvEl.addEventListener('pointer' + k, function (ev) { rpPointer(k, ev); }); });
+    cvEl.addEventListener('pointerleave', function (ev) { rpPointer('leave', ev); });
     window.addEventListener('resize', function () { if (rp) rpDraw(); });
+    if (window.ResizeObserver) new ResizeObserver(function () { if (rp) rpSoon(); }).observe(cvEl.parentNode);
     document.addEventListener('keydown', function (ev) {
       if (!rp || !$('rpDlg').open || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return;
       if (ev.key === 'ArrowRight') { ev.preventDefault(); $('rpStep').click(); }
       else if (ev.key === ' ') { ev.preventDefault(); $('rpPlay').click(); }
+      else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); rpUndoDo(!ev.shiftKey); }
     });
   }
-
   function renderBacktest() {
     renderMarket(); renderSessions();
     var list = btList().sort(function (a, b) { return (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')) || a.created - b.created; });
