@@ -125,6 +125,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-width: 0; }
 .card h2 { font: 600 15px/1.3 var(--font-display); margin: 0 0 12px; }
+.board { --bg: #0d1017; --surface: #151a24; --surface-2: #1c2230; --line: rgba(255, 255, 255, .09); --fg: #e8ecf4; --muted: #8b93a7; --good: #18c778; --good-bg: rgba(24, 199, 120, .15); --bad: #ff5468; --bad-bg: rgba(255, 84, 104, .15); --warn: #f2b84b; --warn-bg: rgba(242, 184, 75, .15); --accent-soft: rgba(124, 92, 255, .22); --accent-text: #b2a3ff; --shadow: none; color-scheme: dark;
+  background: var(--bg); color: var(--fg); border-radius: 16px; padding: 16px; display: grid; gap: 14px; min-width: 0; }
+.board .ov { background: transparent; padding: 0; border-radius: 0; }
+.board .card { border-color: transparent; }
 .ov { --ovbg: #0d1017; --ovc: #151a24; --ovt: #e8ecf4; --ovm: #8b93a7; background: var(--ovbg); color: var(--ovt); border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
 .ov .g { color: #18c778; } .ov .r { color: #ff5468; }
 .ovstrip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; padding: 6px 4px 12px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
@@ -589,6 +593,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     <p class="warnbar" id="warn" role="status"></p>
 
     <section class="view" id="v-dashboard" aria-label="Dashboard">
+    <div class="board">
       <section class="card" id="welcome" hidden>
         <h2>Welcome. Set up in two steps</h2>
         <ol class="steps">
@@ -602,6 +607,8 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
         <p class="hint" id="welcomeHint">Private by design. Everything you enter stays in this browser on this device. Nothing is sent to a server, and nobody else can see it.</p>
       </section>
       <div class="kpis" id="kpis"></div>
+      <div class="ov" id="ovBox"></div>
+      <div class="ovsec" style="color:#3ea6ff" id="ovPay">PAYOUT TRACKER</div>
       <div class="grid2 dgrid">
         <section class="card" id="ready"></section>
         <section class="card" id="chartCard">
@@ -627,10 +634,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
         </section>
       </div>
       <section class="card" id="cal" aria-label="Calendar"></section>
-    </section>
-
-    <section class="view" id="v-overview" aria-label="Overview" hidden>
-      <div class="ov" id="ovBox"></div>
+    </div>
     </section>
 
     <section class="view" id="v-journal" aria-label="Journal" hidden>
@@ -869,7 +873,6 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
   var COLORS = [['#ff4d5e', 'Red'], ['#ffd23f', 'Yellow'], ['#2fdc84', 'Green'], ['#4da3ff', 'Blue'], ['#ffffff', 'White']];
   var VIEWS = [
     { id: 'dashboard', label: 'Dashboard', sub: 'Payout readiness at a glance', icon: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>' },
-    { id: 'overview', label: 'Overview', sub: 'Your results on one dark board', icon: '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/><circle cx="18" cy="6" r="2.5"/>' },
     { id: 'journal', label: 'Journal', sub: 'Every trade, with notes and screenshots', icon: '<path d="M5 6h14M5 12h14M5 18h9"/>' },
     { id: 'reports', label: 'Reports', sub: 'Where you make money and where you lose it', icon: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' },
     { id: 'rules', label: 'Rules', sub: 'Account rules, backup and theme', icon: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>' }
@@ -1134,12 +1137,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     var gw = list.filter(function (e) { return e.pnl > 0; }), gl = list.filter(function (e) { return e.pnl < 0; });
     var sw = gw.reduce(function (a, e) { return a + e.pnl; }, 0), sl = -gl.reduce(function (a, e) { return a + e.pnl; }, 0), net = round2(sw - sl), N = list.length;
     var avgW = gw.length ? sw / gw.length : 0, avgL = gl.length ? sl / gl.length : 0;
-    var strip = el('div', 'ovstrip');
-    [['Before tracking', money(c.startProfit), ''], ['Net profit in range', ovMoney(net, true), net >= 0 ? 'g' : 'r'], ['Account total', money(m.total), m.total >= 0 ? 'g' : 'r'], ['Payout available', money(m.avail), 'g'], ['Trades', String(N), '']].forEach(function (x) {
-      var d = el('div'); d.appendChild(el('b', x[2], x[1])); d.appendChild(el('span', null, x[0])); strip.appendChild(d);
-    });
-    box.appendChild(strip);
-    if (!N) { var e0 = ovCard(); e0.appendChild(el('p', 'ovempty', 'No trades in this date range yet. Log a trade, or change the dates at the top.')); box.appendChild(e0); return; }
+    if (!N) { var e0 = ovCard(); e0.appendChild(el('p', 'ovempty', 'Your summary and charts appear here after you log trades in this date range.')); box.appendChild(e0); return; }
     box.appendChild(ovSec('OVERALL SUMMARY', 'g'));
     var r1 = el('div', 'ovrow');
     var p1 = ovCard('OVERALL PERFORMANCE');
