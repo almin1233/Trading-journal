@@ -126,6 +126,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-width: 0; }
 .card h2 { font: 600 15px/1.3 var(--font-display); margin: 0 0 12px; }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; }
+.dgrid { align-items: stretch; }
+@media (min-width: 1100px) {
+  .dgrid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .dgrid #ready { grid-column: span 5; } .dgrid #chartCard { grid-column: span 7; }
+  .dgrid #donuts { grid-column: span 4; } .dgrid #barsCard { grid-column: span 5; } .dgrid #limCard { grid-column: span 3; }
+}
 
 .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (min-width: 640px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -571,9 +577,9 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
         <p class="hint" id="welcomeHint">Private by design. Everything you enter stays in this browser on this device. Nothing is sent to a server, and nobody else can see it.</p>
       </section>
       <div class="kpis" id="kpis"></div>
-      <div class="grid2">
+      <div class="grid2 dgrid">
         <section class="card" id="ready"></section>
-        <section class="card">
+        <section class="card" id="chartCard">
           <div class="chead">
             <h2 id="chartTitle">Total profit</h2>
             <div class="mini" role="tablist" aria-label="Chart type">
@@ -585,12 +591,12 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
           <div class="legend" id="legend1"></div>
         </section>
         <section class="card" id="donuts"></section>
-        <section class="card">
+        <section class="card" id="barsCard">
           <h2>Daily P&amp;L</h2>
           <div class="chart" id="bars"></div>
           <div class="legend" id="legend2"></div>
         </section>
-        <section class="card">
+        <section class="card" id="limCard">
           <h2>Today's limits</h2>
           <dl class="lim" id="lim"></dl>
         </section>
