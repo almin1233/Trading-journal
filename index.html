@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<script>try{var t=localStorage.getItem('pj-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* Layout: journal app. Desktop = sticky side panel + content. Phone = bottom tab bar. Views: dashboard, journal, rules. Trade editor and screenshot markup open as dialogs. Dark first, light follows the system or the Rules setting. */
 :root {
@@ -40,6 +41,28 @@
   --font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f3f3fa; --surface: #ffffff; --surface-2: #eeedf7; --line: #e0dfec; --fg: #15142a; --muted: #5f5d78;
+    --accent: #5b3fe0; --accent-2: #2478e0; --accent-fg: #ffffff; --accent-text: #5236d6; --accent-soft: #ece8ff;
+    --grad: linear-gradient(135deg, #6a4ff0 0%, #5b3fe0 50%, #2f86e8 130%);
+    --bgfx: radial-gradient(900px 520px at 12% -8%, rgba(110, 80, 240, .13), transparent 62%), radial-gradient(760px 460px at 100% 0%, rgba(47, 134, 232, .09), transparent 60%);
+    --shadow: 0 1px 2px rgba(30, 20, 80, .06), 0 10px 26px -18px rgba(40, 30, 110, .35);
+    --glow: 0 8px 20px -8px rgba(91, 63, 224, .55);
+    --good: #11723f; --good-bg: #dff3e7; --bad: #c0262f; --bad-bg: #fde7e9; --warn: #8a5a00; --warn-bg: #fbefd2;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f3f3fa; --surface: #ffffff; --surface-2: #eeedf7; --line: #e0dfec; --fg: #15142a; --muted: #5f5d78;
+  --accent: #5b3fe0; --accent-2: #2478e0; --accent-fg: #ffffff; --accent-text: #5236d6; --accent-soft: #ece8ff;
+  --grad: linear-gradient(135deg, #6a4ff0 0%, #5b3fe0 50%, #2f86e8 130%);
+  --bgfx: radial-gradient(900px 520px at 12% -8%, rgba(110, 80, 240, .13), transparent 62%), radial-gradient(760px 460px at 100% 0%, rgba(47, 134, 232, .09), transparent 60%);
+  --shadow: 0 1px 2px rgba(30, 20, 80, .06), 0 10px 26px -18px rgba(40, 30, 110, .35);
+  --glow: 0 8px 20px -8px rgba(91, 63, 224, .55);
+  --good: #11723f; --good-bg: #dff3e7; --bad: #c0262f; --bad-bg: #fde7e9; --warn: #8a5a00; --warn-bg: #fbefd2;
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -102,27 +125,26 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-width: 0; }
 .card h2 { font: 600 15px/1.3 var(--font-display); margin: 0 0 12px; }
-.board { border: 1px solid var(--line); --bg: #0d1017; --surface: #151a24; --surface-2: #1c2230; --line: rgba(255, 255, 255, .09); --fg: #e8ecf4; --muted: #8b93a7; --good: #18c778; --good-bg: rgba(24, 199, 120, .15); --bad: #ff5468; --bad-bg: rgba(255, 84, 104, .15); --warn: #f2b84b; --warn-bg: rgba(242, 184, 75, .15); --accent-soft: rgba(124, 92, 255, .22); --accent-text: #b2a3ff; --shadow: none; color-scheme: dark;
-  background: var(--bg); color: var(--fg); border-radius: 16px; padding: 16px; display: grid; gap: 14px; min-width: 0; }
+.board { border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 16px; padding: 16px; display: grid; gap: 14px; min-width: 0; }
 .board .ov { background: transparent; padding: 0; border-radius: 0; }
-.board .card { border-color: transparent; }
-.ov { --ovbg: #0d1017; --ovc: #151a24; --ovt: #e8ecf4; --ovm: #8b93a7; background: var(--ovbg); color: var(--ovt); border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
-.ov .g { color: #18c778; } .ov .r { color: #ff5468; }
-.ovstrip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; padding: 6px 4px 12px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.ovax { fill: var(--muted); } .ovct { fill: var(--fg); } .ovgl { stroke: var(--line); } .ovzero { stroke: var(--muted); opacity: .6; } .ovtrack { stroke: var(--surface-2); }
+.ov { --ovbg: var(--bg); --ovc: var(--surface); --ovt: var(--fg); --ovm: var(--muted); background: var(--ovbg); color: var(--ovt); border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
+.ov .g { color: var(--good); } .ov .r { color: var(--bad); }
+.ovstrip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; padding: 6px 4px 12px; border-bottom: 1px solid var(--line); }
 .ovstrip div { display: grid; gap: 4px; text-align: center; }
 .ovstrip b { font: 600 22px var(--font-display); font-variant-numeric: tabular-nums; }
 .ovstrip span { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ovm); }
 .ovsec { text-align: center; letter-spacing: .5em; font-size: 13px; padding: 6px 0 0; }
 .ovrow { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1100px) { .ovrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); } }
-.ovcard { background: var(--ovc); border-radius: 12px; padding: 16px; min-width: 0; display: grid; gap: 10px; align-content: start; }
+.ovcard { background: var(--ovc); border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-width: 0; display: grid; gap: 10px; align-content: start; }
 .ovcard h3 { margin: 0; font: 600 12px var(--font-body); letter-spacing: .08em; color: var(--ovt); }
 .ovcard h4 { margin: 8px 0 0; font: 600 11px var(--font-body); letter-spacing: .08em; color: var(--ovm); }
 .ovkv { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font-size: 14px; font-variant-numeric: tabular-nums; }
 .ovkv span { color: var(--ovm); } .ovkv em { font-style: normal; color: var(--ovm); font-size: 12px; margin-left: auto; margin-right: 14px; }
-.ovsplit { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; } .ovsplit i:first-child { background: #18c778; } .ovsplit i:last-child { background: #ff5468; }
+.ovsplit { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; } .ovsplit i:first-child { background: var(--good); } .ovsplit i:last-child { background: var(--bad); }
 .ovsym { display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13px; font-variant-numeric: tabular-nums; }
-.ovsym span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ovbar { height: 10px; background: rgba(255, 255, 255, .05); border-radius: 5px; overflow: hidden; } .ovbar i { display: block; height: 100%; border-radius: 5px; }
+.ovsym span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ovbar { height: 10px; background: var(--surface-2); border-radius: 5px; overflow: hidden; } .ovbar i { display: block; height: 100%; border-radius: 5px; }
 .ovchart svg { width: 100%; height: auto; display: block; } .ovchart.tall svg { min-height: 220px; }
 .ovnote { margin: 0; font-size: 12px; color: var(--ovm); text-align: center; }
 .ovempty { margin: 0; color: var(--ovm); text-align: center; padding: 30px 0; }
@@ -458,16 +480,18 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
 }
 
 /* ---------- TradeZella-style layout ---------- */
-.side { --s-fg: rgba(236, 235, 255, .92); --s-mut: rgba(220, 218, 250, .62); }
+.side { --s-bg: linear-gradient(185deg, #1a1f2d 0%, #141823 55%, #10131b 100%); --s-fg: rgba(236, 235, 255, .92); --s-mut: rgba(220, 218, 250, .62); --s-strong: #fff; --s-hov: rgba(255, 255, 255, .07); --s-on: rgba(255, 255, 255, .13); --s-onfg: #fff; --s-btn: rgba(255, 255, 255, .08); --s-btnb: rgba(255, 255, 255, .14); --s-btnh: rgba(255, 255, 255, .16); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .side { --s-bg: var(--surface); --s-fg: var(--fg); --s-mut: var(--muted); --s-strong: var(--fg); --s-hov: var(--surface-2); --s-on: var(--accent-soft); --s-onfg: var(--accent-text); --s-btn: var(--surface-2); --s-btnb: var(--line); --s-btnh: var(--line); } }
+:root[data-theme="light"] .side { --s-bg: var(--surface); --s-fg: var(--fg); --s-mut: var(--muted); --s-strong: var(--fg); --s-hov: var(--surface-2); --s-on: var(--accent-soft); --s-onfg: var(--accent-text); --s-btn: var(--surface-2); --s-btnb: var(--line); --s-btnh: var(--line); }
 @media (min-width: 900px) {
-  .side { display: flex; flex-direction: column; gap: 4px; min-height: calc(100dvh - 48px); background: linear-gradient(185deg, #1a1f2d 0%, #141823 55%, #10131b 100%); border: 1px solid var(--line); color: var(--s-fg); box-shadow: 0 18px 40px -22px rgba(10, 8, 50, .7); }
+  .side { display: flex; flex-direction: column; gap: 4px; min-height: calc(100dvh - 48px); background: var(--s-bg); border: 1px solid var(--line); color: var(--s-fg); box-shadow: 0 18px 40px -22px rgba(10, 8, 50, .7); }
   .side .brand { margin-bottom: 14px; }
-  .side .brand b { color: #fff; } .side .brand small { color: var(--s-mut); }
+  .side .brand b { color: var(--s-strong); } .side .brand small { color: var(--s-mut); }
   .side .nav a { color: var(--s-mut); }
-  .side .nav a:hover { color: #fff; background: rgba(255, 255, 255, .07); }
-  .side .nav a.on { color: #fff; background: rgba(255, 255, 255, .13); }
-  .side .railbtn { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .14); color: var(--s-fg); }
-  .side .railbtn:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+  .side .nav a:hover { color: var(--s-strong); background: var(--s-hov); }
+  .side .nav a.on { color: var(--s-onfg); background: var(--s-on); }
+  .side .railbtn { background: var(--s-btn); border-color: var(--s-btnb); color: var(--s-fg); }
+  .side .railbtn:hover { background: var(--s-btnh); color: var(--s-strong); }
   #newBtn { display: none; }
   .app.rail .addbtn { padding: 0; width: 40px; justify-self: center; }
   .app.rail .addbtn .nl { display: none; }
@@ -585,7 +609,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
       </section>
       <div class="kpis" id="kpis"></div>
       <div class="ov" id="ovBox"></div>
-      <div class="ovsec" style="color:#3ea6ff" id="ovPay">PAYOUT TRACKER</div>
+      <div class="ovsec" style="color:var(--accent-2)" id="ovPay">PAYOUT TRACKER</div>
       <div class="grid2 dgrid">
         <section class="card" id="ready"></section>
         <section class="card" id="chartCard">
@@ -652,6 +676,12 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
           <button type="button" class="btn" id="csvBtn">Export trades as CSV</button>
         </div>
         <input type="file" id="impFile" accept="application/json,.json" hidden>
+      </section>
+      <section class="card">
+        <h2>Appearance</h2>
+        <label for="themeSel">Theme
+          <select id="themeSel"><option value="system">Match my device</option><option value="dark">Dark</option><option value="light">Light</option></select>
+        </label>
       </section>
     </section>
   </main>
@@ -846,7 +876,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     { id: 'dashboard', label: 'Dashboard', sub: 'Payout readiness at a glance', icon: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>' },
     { id: 'journal', label: 'Journal', sub: 'Every trade, with notes and screenshots', icon: '<path d="M5 6h14M5 12h14M5 18h9"/>' },
     { id: 'reports', label: 'Reports', sub: 'Where you make money and where you lose it', icon: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' },
-    { id: 'rules', label: 'Rules', sub: 'Account rules, accounts and backup', icon: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>' }
+    { id: 'rules', label: 'Rules', sub: 'Account rules, backup and theme', icon: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>' }
   ];
 
   var cfg = Object.assign({}, DEF);
@@ -1062,12 +1092,13 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
   }
 
   /* ---------- overview board ---------- */
+  var OVG = '#18c778', OVB = '#ff5468', OVM = '#8b93a7', OVA = '#3ea6ff';
   function ovMoney(n, plus) { return (n < 0 ? '-' : (plus && n > 0 ? '+' : '')) + '$' + Math.abs(Math.round(n * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: Math.abs(n) % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
   function ovCard(title, extra) { var c = el('section', 'ovcard' + (extra ? ' ' + extra : '')); if (title) c.appendChild(el('h3', null, title)); return c; }
   function ovSec(text, cls) { return el('div', 'ovsec ' + cls, text); }
   function ovRing(frac, label, sub, color) {
     var C = 2 * Math.PI * 42, v = Math.max(0, Math.min(1, frac || 0)), d = el('div', 'ovring');
-    d.innerHTML = '<svg viewBox="0 0 100 100" role="img" aria-label="' + label + ' ' + Math.round(v * 100) + ' percent"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/>' +
+    d.innerHTML = '<svg viewBox="0 0 100 100" role="img" aria-label="' + label + ' ' + Math.round(v * 100) + ' percent"><circle cx="50" cy="50" r="42" fill="none" class="ovtrack" stroke-width="9"/>' +
       (v > 0 ? '<circle cx="50" cy="50" r="42" fill="none" stroke="' + color + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (C * v).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 50 50)"/>' : '') + '</svg>';
     var t = el('div', 'ovrt'); t.appendChild(el('b', null, frac === null ? '—' : (Math.round(v * 1000) / 10) + '%')); t.appendChild(el('span', null, sub)); d.appendChild(t); return d;
   }
@@ -1077,14 +1108,14 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     if (hi <= lo) hi = lo + 100;
     var step = niceStep((hi - lo) / 4); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
     var n = Math.max(1, vals.length - 1), X = function (i) { return L + (W - L - R) * i / n; }, Y = function (v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
-    var end = vals[vals.length - 1], col = end >= 0 ? '#18c778' : '#ff5468', y0 = Y(0);
+    var end = vals[vals.length - 1], col = end >= 0 ? OVG : OVB, y0 = Y(0);
     var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Profit curve">';
-    for (var v = lo; v <= hi + step / 2; v += step) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="rgba(255,255,255,.07)"/><text x="' + (L - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end" fill="#8b93a7" font-size="11">' + (v < 0 ? '-' : '') + '$' + Math.abs(Math.round(v)).toLocaleString('en-US') + '</text>';
-    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y0.toFixed(1) + '" y2="' + y0.toFixed(1) + '" stroke="rgba(255,255,255,.25)"/>';
+    for (var v = lo; v <= hi + step / 2; v += step) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" class="ovgl"/><text x="' + (L - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end" class="ovax" font-size="11">' + (v < 0 ? '-' : '') + '$' + Math.abs(Math.round(v)).toLocaleString('en-US') + '</text>';
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y0.toFixed(1) + '" y2="' + y0.toFixed(1) + '" class="ovzero"/>';
     var pts = vals.map(function (y, i) { return X(i).toFixed(1) + ',' + Y(y).toFixed(1); }).join(' ');
     s += '<polygon points="' + X(0).toFixed(1) + ',' + y0.toFixed(1) + ' ' + pts + ' ' + X(n).toFixed(1) + ',' + y0.toFixed(1) + '" fill="' + col + '" opacity=".16"/><polyline points="' + pts + '" fill="none" stroke="' + col + '" stroke-width="2.4" stroke-linejoin="round"/>';
     s += '<circle cx="' + X(n).toFixed(1) + '" cy="' + Y(end).toFixed(1) + '" r="4.5" fill="' + col + '"/>';
-    if (labelsFn) s += '<text x="' + L + '" y="' + (H - 6) + '" fill="#8b93a7" font-size="11">' + labelsFn(0) + '</text><text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end" fill="#8b93a7" font-size="11">' + labelsFn(vals.length - 1) + '</text>';
+    if (labelsFn) s += '<text x="' + L + '" y="' + (H - 6) + '" class="ovax" font-size="11">' + labelsFn(0) + '</text><text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end" class="ovax" font-size="11">' + labelsFn(vals.length - 1) + '</text>';
     return s + '</svg>';
   }
   function ovHist(list) {
@@ -1093,16 +1124,17 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     for (var i = 0; i < nb; i++) cnt.push(0);
     vals.forEach(function (v) { var k = Math.min(nb - 1, Math.max(0, Math.floor((v - a) / step + 1e-9))); cnt[k]++; });
     var W = 640, H = 250, L = 10, R = 10, T = 22, B = 44, mc = Math.max.apply(null, cnt), bw = (W - L - R) / nb;
-    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="How many trades fell in each profit and loss range"><line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="rgba(255,255,255,.2)"/>';
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="How many trades fell in each profit and loss range"><line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" class="ovzero"/>';
     cnt.forEach(function (c, i) {
-      var lo = a + i * step, hi = lo + step, h = mc ? (H - T - B) * c / mc : 0, x = L + i * bw + bw * .18, col = hi <= 0 ? '#ff5468' : (lo >= 0 ? '#18c778' : '#8b93a7');
-      if (c) s += '<rect x="' + x.toFixed(1) + '" y="' + (H - B - h).toFixed(1) + '" width="' + (bw * .64).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + col + '"/><text x="' + (x + bw * .32).toFixed(1) + '" y="' + (H - B - h - 5).toFixed(1) + '" text-anchor="middle" fill="#e8ecf4" font-size="11">' + c + '</text>';
-      s += '<text transform="translate(' + (x + bw * .32).toFixed(1) + ' ' + (H - B + 12) + ') rotate(40)" fill="#8b93a7" font-size="10">' + (lo < 0 ? '-' : '') + '$' + Math.abs(Math.round(lo)).toLocaleString('en-US') + '</text>';
+      var lo = a + i * step, hi = lo + step, h = mc ? (H - T - B) * c / mc : 0, x = L + i * bw + bw * .18, col = hi <= 0 ? OVB : (lo >= 0 ? OVG : OVM);
+      if (c) s += '<rect x="' + x.toFixed(1) + '" y="' + (H - B - h).toFixed(1) + '" width="' + (bw * .64).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + col + '"/><text x="' + (x + bw * .32).toFixed(1) + '" y="' + (H - B - h - 5).toFixed(1) + '" text-anchor="middle" class="ovct" font-size="11">' + c + '</text>';
+      s += '<text transform="translate(' + (x + bw * .32).toFixed(1) + ' ' + (H - B + 12) + ') rotate(40)" class="ovax" font-size="10">' + (lo < 0 ? '-' : '') + '$' + Math.abs(Math.round(lo)).toLocaleString('en-US') + '</text>';
     });
     return s + '</svg>';
   }
   function renderOverview(m) {
     var box = $('ovBox'); if (!box) return; box.textContent = '';
+    var cs = getComputedStyle(document.documentElement); OVG = cs.getPropertyValue('--good').trim() || OVG; OVB = cs.getPropertyValue('--bad').trim() || OVB; OVM = cs.getPropertyValue('--muted').trim() || OVM; OVA = cs.getPropertyValue('--accent-2').trim() || OVA;
     var cmp = function (a, b) { return (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')) || (a.created || 0) - (b.created || 0); };
     var all = Object.values(entries).filter(function (e) { return !e.bt; }).sort(cmp), g = m.rg, list = g.list.filter(function (e) { return !e.bt; }).sort(cmp), c = m.c;
     var gw = list.filter(function (e) { return e.pnl > 0; }), gl = list.filter(function (e) { return e.pnl < 0; });
@@ -1112,7 +1144,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     box.appendChild(ovSec('OVERALL SUMMARY', 'g'));
     var r1 = el('div', 'ovrow');
     var p1 = ovCard('OVERALL PERFORMANCE');
-    [['Total gain', sw, '#18c778'], ['Total loss', -sl, '#ff5468'], ['Net', net, net >= 0 ? '#18c778' : '#ff5468']].forEach(function (x) {
+    [['Total gain', sw, OVG], ['Total loss', -sl, OVB], ['Net', net, net >= 0 ? OVG : OVB]].forEach(function (x) {
       var row = el('div', 'ovkv'); row.appendChild(el('span', null, x[0])); var b = el('b', null, ovMoney(x[1], true)); b.style.color = x[2]; row.appendChild(b); p1.appendChild(row);
     });
     var split = el('div', 'ovsplit'), tot = sw + sl || 1, a1 = el('i'), a2 = el('i'); a1.style.width = (sw / tot * 100) + '%'; a2.style.width = (sl / tot * 100) + '%'; split.appendChild(a1); split.appendChild(a2); p1.appendChild(split);
@@ -1122,13 +1154,13 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     var pick = sy.length > 6 ? sy.slice(0, 3).concat(sy.slice(-3)) : sy, mxv = Math.max.apply(null, pick.map(function (x) { return Math.abs(x.v); }).concat([1]));
     pick.forEach(function (x) {
       var row = el('div', 'ovsym'); row.appendChild(el('span', null, x.k));
-      var bar = el('div', 'ovbar'), fill = el('i'); fill.style.width = Math.max(2, Math.abs(x.v) / mxv * 100) + '%'; fill.style.background = x.v >= 0 ? '#18c778' : '#ff5468'; bar.appendChild(fill); row.appendChild(bar);
-      var b = el('b', null, ovMoney(x.v, true)); b.style.color = x.v >= 0 ? '#18c778' : '#ff5468'; row.appendChild(b); p1.appendChild(row);
+      var bar = el('div', 'ovbar'), fill = el('i'); fill.style.width = Math.max(2, Math.abs(x.v) / mxv * 100) + '%'; fill.style.background = x.v >= 0 ? OVG : OVB; bar.appendChild(fill); row.appendChild(bar);
+      var b = el('b', null, ovMoney(x.v, true)); b.style.color = x.v >= 0 ? OVG : OVB; row.appendChild(b); p1.appendChild(row);
     });
     r1.appendChild(p1);
     var p2 = ovCard('DISTRIBUTION OF PROFITS AND LOSSES'); var h = el('div', 'ovchart'); h.innerHTML = ovHist(list); p2.appendChild(h); p2.appendChild(el('p', 'ovnote', 'Number of trades by result in dollars')); r1.appendChild(p2);
     var p3 = ovCard('OVERALL TRADE STATISTICS'), rings = el('div', 'ovrings');
-    rings.appendChild(ovRing(N ? gw.length / N : null, 'Win rate', 'Win rate', '#18c778')); rings.appendChild(ovRing(sw + sl ? sw / (sw + sl) : null, 'Profit share', 'Profit share', '#3ea6ff')); p3.appendChild(rings);
+    rings.appendChild(ovRing(N ? gw.length / N : null, 'Win rate', 'Win rate', OVG)); rings.appendChild(ovRing(sw + sl ? sw / (sw + sl) : null, 'Profit share', 'Profit share', OVA)); p3.appendChild(rings);
     var sg = el('div', 'ovsg'), pf = sl > 0 ? (sw / sl).toFixed(2) : (sw > 0 ? '∞' : '—');
     sg.appendChild(ovStat(String(gw.length), 'Winning trades', 'g')); sg.appendChild(ovStat(String(gl.length), 'Losing trades', 'r'));
     sg.appendChild(ovStat(gw.length ? ovMoney(avgW) : '—', 'Average win', 'g')); sg.appendChild(ovStat(gl.length ? ovMoney(-avgL) : '—', 'Average loss', 'r'));
@@ -1142,7 +1174,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     [['Today', td, td], ['This week', D(mon), td], ['Last week', D(lmon), D(lsun)], ['This month', ms, td], ['Last month', D(lm0), D(lm1)], ['Year to date', dstr(now.getFullYear(), 0, 1), td], ['All time', '0000-00-00', '9999-99-99']].forEach(function (x) {
       var sub = all.filter(function (e) { return e.date >= x[1] && e.date <= x[2]; }), v = round2(sub.reduce(function (a, e) { return a + e.pnl; }, 0));
       var row = el('div', 'ovkv'); row.appendChild(el('span', null, x[0])); row.appendChild(el('em', null, sub.length + (sub.length === 1 ? ' trade' : ' trades')));
-      var b = el('b', null, sub.length ? (v > 0 ? '▲ ' : (v < 0 ? '▼ ' : '')) + ovMoney(v, true) : '—'); b.style.color = v > 0 ? '#18c778' : (v < 0 ? '#ff5468' : ''); row.appendChild(b); p4.appendChild(row);
+      var b = el('b', null, sub.length ? (v > 0 ? '▲ ' : (v < 0 ? '▼ ' : '')) + ovMoney(v, true) : '—'); b.style.color = v > 0 ? OVG : (v < 0 ? OVB : ''); row.appendChild(b); p4.appendChild(row);
     });
     r2.appendChild(p4);
     var p5 = ovCard('PERFORMANCE CURVE'), run = 0, cv = [0]; list.forEach(function (e) { run = round2(run + e.pnl); cv.push(run); });
@@ -1151,8 +1183,8 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     var p6 = ovCard('WEEKLY PROFIT AND LOSS'), wk = {};
     all.forEach(function (e) { var d = new Date(e.date + 'T12:00:00'), k = D(new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7))); wk[k] = round2((wk[k] || 0) + e.pnl); });
     var wks = Object.keys(wk).sort().slice(-12), wv = wks.map(function (k) { return wk[k]; }), W = 400, H = 250, bl = 8, bt = 22, bb = 30, mxw = Math.max.apply(null, wv.map(Math.abs).concat([1])), zero = bt + (H - bt - bb) / 2, bwid = (W - 2 * bl) / Math.max(1, wks.length);
-    var ws = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Profit and loss by week"><line x1="' + bl + '" x2="' + (W - bl) + '" y1="' + zero + '" y2="' + zero + '" stroke="rgba(255,255,255,.25)"/>';
-    wv.forEach(function (v, i) { var hh = Math.abs(v) / mxw * (H - bt - bb) / 2, x = bl + i * bwid + bwid * .2; ws += '<rect x="' + x.toFixed(1) + '" y="' + (v >= 0 ? zero - hh : zero).toFixed(1) + '" width="' + (bwid * .6).toFixed(1) + '" height="' + Math.max(1, hh).toFixed(1) + '" rx="2" fill="' + (v >= 0 ? '#18c778' : '#ff5468') + '"/><text transform="translate(' + (x + bwid * .3).toFixed(1) + ' ' + (H - bb + 12) + ') rotate(40)" fill="#8b93a7" font-size="10">' + shortDate(wks[i]) + '</text>'; });
+    var ws = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Profit and loss by week"><line x1="' + bl + '" x2="' + (W - bl) + '" y1="' + zero + '" y2="' + zero + '" class="ovzero"/>';
+    wv.forEach(function (v, i) { var hh = Math.abs(v) / mxw * (H - bt - bb) / 2, x = bl + i * bwid + bwid * .2; ws += '<rect x="' + x.toFixed(1) + '" y="' + (v >= 0 ? zero - hh : zero).toFixed(1) + '" width="' + (bwid * .6).toFixed(1) + '" height="' + Math.max(1, hh).toFixed(1) + '" rx="2" fill="' + (v >= 0 ? OVG : OVB) + '"/><text transform="translate(' + (x + bwid * .3).toFixed(1) + ' ' + (H - bb + 12) + ') rotate(40)" class="ovax" font-size="10">' + shortDate(wks[i]) + '</text>'; });
     var wc = el('div', 'ovchart'); wc.innerHTML = ws + '</svg>'; p6.appendChild(wc);
     var lastW = wv.length ? wv[wv.length - 1] : 0; p6.appendChild(el('p', 'ovnote', wks.length ? 'Latest week ' + ovMoney(lastW, true) : 'No weeks yet')); r2.appendChild(p6);
     box.appendChild(r2);
@@ -2077,6 +2109,14 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     $('csvBtn').addEventListener('click', exportCsv);
     $('impBtn').addEventListener('click', function () { $('impFile').click(); });
     $('impFile').addEventListener('change', function () { var f = $('impFile').files[0]; $('impFile').value = ''; if (f) importBackup(f); });
+    var sel = $('themeSel');
+    try { sel.value = localStorage.getItem('pj-theme') || 'system'; } catch (e) {}
+    sel.addEventListener('change', function () {
+      var v = sel.value;
+      try { localStorage.setItem('pj-theme', v); } catch (e) {}
+      if (v === 'system') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = v;
+      renderAll();
+    });
     window.addEventListener('hashchange', showView);
     window.addEventListener('beforeunload', function (ev) { if (entryDirty()) { ev.preventDefault(); ev.returnValue = ''; } });
   }
