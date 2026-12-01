@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0c0b14">
+<meta name="theme-color" content="#0d1017">
 <meta name="description" content="TradeNest is a trading journal with screenshots, drawing and payout tracking. Sign in to see your trades on any device.">
 <title>TradeNest</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,57 +12,34 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
-<script>try{var t=localStorage.getItem('pj-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* Layout: journal app. Desktop = sticky side panel + content. Phone = bottom tab bar. Views: dashboard, journal, rules. Trade editor and screenshot markup open as dialogs. Dark first, light follows the system or the Rules setting. */
 :root {
-  --bg: #090911;
-  --surface: #121220;
-  --surface-2: #1a1a2b;
-  --line: #272741;
-  --fg: #efeff9;
-  --muted: #9c9ab6;
+  --bg: #0d1017;
+  --surface: #151a24;
+  --surface-2: #1c2230;
+  --line: rgba(255, 255, 255, .09);
+  --fg: #e8ecf4;
+  --muted: #8b93a7;
   --accent: #7c5cff;
   --accent-2: #3ea6ff;
   --accent-fg: #ffffff;
   --accent-text: #b2a3ff;
-  --accent-soft: #231f4d;
+  --accent-soft: rgba(124, 92, 255, .22);
   --grad: linear-gradient(135deg, #8a6bff 0%, #6a55f5 45%, #3ea6ff 130%);
-  --bgfx: radial-gradient(900px 520px at 12% -8%, rgba(124, 92, 255, .20), transparent 62%), radial-gradient(760px 460px at 100% 0%, rgba(62, 166, 255, .11), transparent 60%);
+  --bgfx: radial-gradient(900px 520px at 12% -8%, rgba(124, 92, 255, .10), transparent 62%), radial-gradient(760px 460px at 100% 0%, rgba(62, 166, 255, .06), transparent 60%);
   --shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 10px 28px -18px rgba(0, 0, 0, .8);
   --glow: 0 8px 22px -8px rgba(124, 92, 255, .65);
   --ease: cubic-bezier(.22, .8, .24, 1);
-  --good: #34d17f;
-  --good-bg: #10301f;
-  --bad: #ff6b7a;
-  --bad-bg: #3b1a22;
+  --good: #18c778;
+  --good-bg: rgba(24, 199, 120, .15);
+  --bad: #ff5468;
+  --bad-bg: rgba(255, 84, 104, .15);
   --warn: #f2b84b;
-  --warn-bg: #392c10;
+  --warn-bg: rgba(242, 184, 75, .15);
   --font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: dark;
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    --bg: #f3f3fa; --surface: #ffffff; --surface-2: #eeedf7; --line: #e0dfec; --fg: #15142a; --muted: #5f5d78;
-    --accent: #5b3fe0; --accent-2: #2478e0; --accent-fg: #ffffff; --accent-text: #5236d6; --accent-soft: #ece8ff;
-    --grad: linear-gradient(135deg, #6a4ff0 0%, #5b3fe0 50%, #2f86e8 130%);
-    --bgfx: radial-gradient(900px 520px at 12% -8%, rgba(110, 80, 240, .13), transparent 62%), radial-gradient(760px 460px at 100% 0%, rgba(47, 134, 232, .09), transparent 60%);
-    --shadow: 0 1px 2px rgba(30, 20, 80, .06), 0 10px 26px -18px rgba(40, 30, 110, .35);
-    --glow: 0 8px 20px -8px rgba(91, 63, 224, .55);
-    --good: #11723f; --good-bg: #dff3e7; --bad: #c0262f; --bad-bg: #fde7e9; --warn: #8a5a00; --warn-bg: #fbefd2;
-    color-scheme: light;
-  }
-}
-:root[data-theme="light"] {
-  --bg: #f3f3fa; --surface: #ffffff; --surface-2: #eeedf7; --line: #e0dfec; --fg: #15142a; --muted: #5f5d78;
-  --accent: #5b3fe0; --accent-2: #2478e0; --accent-fg: #ffffff; --accent-text: #5236d6; --accent-soft: #ece8ff;
-  --grad: linear-gradient(135deg, #6a4ff0 0%, #5b3fe0 50%, #2f86e8 130%);
-  --bgfx: radial-gradient(900px 520px at 12% -8%, rgba(110, 80, 240, .13), transparent 62%), radial-gradient(760px 460px at 100% 0%, rgba(47, 134, 232, .09), transparent 60%);
-  --shadow: 0 1px 2px rgba(30, 20, 80, .06), 0 10px 26px -18px rgba(40, 30, 110, .35);
-  --glow: 0 8px 20px -8px rgba(91, 63, 224, .55);
-  --good: #11723f; --good-bg: #dff3e7; --bad: #c0262f; --bad-bg: #fde7e9; --warn: #8a5a00; --warn-bg: #fbefd2;
-  color-scheme: light;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -125,7 +102,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-width: 0; }
 .card h2 { font: 600 15px/1.3 var(--font-display); margin: 0 0 12px; }
-.board { --bg: #0d1017; --surface: #151a24; --surface-2: #1c2230; --line: rgba(255, 255, 255, .09); --fg: #e8ecf4; --muted: #8b93a7; --good: #18c778; --good-bg: rgba(24, 199, 120, .15); --bad: #ff5468; --bad-bg: rgba(255, 84, 104, .15); --warn: #f2b84b; --warn-bg: rgba(242, 184, 75, .15); --accent-soft: rgba(124, 92, 255, .22); --accent-text: #b2a3ff; --shadow: none; color-scheme: dark;
+.board { border: 1px solid var(--line); --bg: #0d1017; --surface: #151a24; --surface-2: #1c2230; --line: rgba(255, 255, 255, .09); --fg: #e8ecf4; --muted: #8b93a7; --good: #18c778; --good-bg: rgba(24, 199, 120, .15); --bad: #ff5468; --bad-bg: rgba(255, 84, 104, .15); --warn: #f2b84b; --warn-bg: rgba(242, 184, 75, .15); --accent-soft: rgba(124, 92, 255, .22); --accent-text: #b2a3ff; --shadow: none; color-scheme: dark;
   background: var(--bg); color: var(--fg); border-radius: 16px; padding: 16px; display: grid; gap: 14px; min-width: 0; }
 .board .ov { background: transparent; padding: 0; border-radius: 0; }
 .board .card { border-color: transparent; }
@@ -483,7 +460,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
 /* ---------- TradeZella-style layout ---------- */
 .side { --s-fg: rgba(236, 235, 255, .92); --s-mut: rgba(220, 218, 250, .62); }
 @media (min-width: 900px) {
-  .side { display: flex; flex-direction: column; gap: 4px; min-height: calc(100dvh - 48px); background: linear-gradient(185deg, #1c2050 0%, #14173f 55%, #0f1233 100%); border: 1px solid #2b3070; color: var(--s-fg); box-shadow: 0 18px 40px -22px rgba(10, 8, 50, .7); }
+  .side { display: flex; flex-direction: column; gap: 4px; min-height: calc(100dvh - 48px); background: linear-gradient(185deg, #1a1f2d 0%, #141823 55%, #10131b 100%); border: 1px solid var(--line); color: var(--s-fg); box-shadow: 0 18px 40px -22px rgba(10, 8, 50, .7); }
   .side .brand { margin-bottom: 14px; }
   .side .brand b { color: #fff; } .side .brand small { color: var(--s-mut); }
   .side .nav a { color: var(--s-mut); }
@@ -675,12 +652,6 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
           <button type="button" class="btn" id="csvBtn">Export trades as CSV</button>
         </div>
         <input type="file" id="impFile" accept="application/json,.json" hidden>
-      </section>
-      <section class="card">
-        <h2>Appearance</h2>
-        <label for="themeSel">Theme
-          <select id="themeSel"><option value="system">Match my device</option><option value="dark">Dark</option><option value="light">Light</option></select>
-        </label>
       </section>
     </section>
   </main>
@@ -875,7 +846,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     { id: 'dashboard', label: 'Dashboard', sub: 'Payout readiness at a glance', icon: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>' },
     { id: 'journal', label: 'Journal', sub: 'Every trade, with notes and screenshots', icon: '<path d="M5 6h14M5 12h14M5 18h9"/>' },
     { id: 'reports', label: 'Reports', sub: 'Where you make money and where you lose it', icon: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' },
-    { id: 'rules', label: 'Rules', sub: 'Account rules, backup and theme', icon: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>' }
+    { id: 'rules', label: 'Rules', sub: 'Account rules, accounts and backup', icon: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>' }
   ];
 
   var cfg = Object.assign({}, DEF);
@@ -2106,13 +2077,6 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     $('csvBtn').addEventListener('click', exportCsv);
     $('impBtn').addEventListener('click', function () { $('impFile').click(); });
     $('impFile').addEventListener('change', function () { var f = $('impFile').files[0]; $('impFile').value = ''; if (f) importBackup(f); });
-    var sel = $('themeSel');
-    try { sel.value = localStorage.getItem('pj-theme') || 'system'; } catch (e) {}
-    sel.addEventListener('change', function () {
-      var v = sel.value;
-      try { localStorage.setItem('pj-theme', v); } catch (e) {}
-      if (v === 'system') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = v;
-    });
     window.addEventListener('hashchange', showView);
     window.addEventListener('beforeunload', function (ev) { if (entryDirty()) { ev.preventDefault(); ev.returnValue = ''; } });
   }
