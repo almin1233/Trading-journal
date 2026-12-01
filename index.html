@@ -109,7 +109,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .tabs {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 4px;
   background: var(--surface); border-top: 1px solid var(--line);
   padding: 6px max(12px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
 }
@@ -125,6 +125,31 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-width: 0; }
 .card h2 { font: 600 15px/1.3 var(--font-display); margin: 0 0 12px; }
+.ov { --ovbg: #0d1017; --ovc: #151a24; --ovt: #e8ecf4; --ovm: #8b93a7; background: var(--ovbg); color: var(--ovt); border-radius: 16px; padding: 16px; display: grid; gap: 12px; }
+.ov .g { color: #18c778; } .ov .r { color: #ff5468; }
+.ovstrip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; padding: 6px 4px 12px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.ovstrip div { display: grid; gap: 4px; text-align: center; }
+.ovstrip b { font: 600 22px var(--font-display); font-variant-numeric: tabular-nums; }
+.ovstrip span { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ovm); }
+.ovsec { text-align: center; letter-spacing: .5em; font-size: 13px; padding: 6px 0 0; }
+.ovrow { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) { .ovrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); } }
+.ovcard { background: var(--ovc); border-radius: 12px; padding: 16px; min-width: 0; display: grid; gap: 10px; align-content: start; }
+.ovcard h3 { margin: 0; font: 600 12px var(--font-body); letter-spacing: .08em; color: var(--ovt); }
+.ovcard h4 { margin: 8px 0 0; font: 600 11px var(--font-body); letter-spacing: .08em; color: var(--ovm); }
+.ovkv { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ovkv span { color: var(--ovm); } .ovkv em { font-style: normal; color: var(--ovm); font-size: 12px; margin-left: auto; margin-right: 14px; }
+.ovsplit { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; } .ovsplit i:first-child { background: #18c778; } .ovsplit i:last-child { background: #ff5468; }
+.ovsym { display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.ovsym span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ovbar { height: 10px; background: rgba(255, 255, 255, .05); border-radius: 5px; overflow: hidden; } .ovbar i { display: block; height: 100%; border-radius: 5px; }
+.ovchart svg { width: 100%; height: auto; display: block; } .ovchart.tall svg { min-height: 220px; }
+.ovnote { margin: 0; font-size: 12px; color: var(--ovm); text-align: center; }
+.ovempty { margin: 0; color: var(--ovm); text-align: center; padding: 30px 0; }
+.ovrings { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ovring { position: relative; max-width: 150px; margin: 0 auto; width: 100%; } .ovring svg { width: 100%; display: block; }
+.ovrt { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; } .ovrt b { font: 600 20px var(--font-display); } .ovrt span { font-size: 11px; color: var(--ovm); }
+.ovsg { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; }
+.ovst { display: grid; gap: 2px; text-align: center; } .ovst b { font: 600 17px var(--font-display); font-variant-numeric: tabular-nums; } .ovst span { font-size: 11px; color: var(--ovm); }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; }
 .dgrid { align-items: stretch; }
 @media (min-width: 1100px) {
@@ -604,6 +629,10 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
       <section class="card" id="cal" aria-label="Calendar"></section>
     </section>
 
+    <section class="view" id="v-overview" aria-label="Overview" hidden>
+      <div class="ov" id="ovBox"></div>
+    </section>
+
     <section class="view" id="v-journal" aria-label="Journal" hidden>
       <div class="toolbar">
         <label class="search"><span class="sr">Search trades</span><input type="search" id="jSearch" placeholder="Search notes, setups, symbols"></label>
@@ -840,6 +869,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
   var COLORS = [['#ff4d5e', 'Red'], ['#ffd23f', 'Yellow'], ['#2fdc84', 'Green'], ['#4da3ff', 'Blue'], ['#ffffff', 'White']];
   var VIEWS = [
     { id: 'dashboard', label: 'Dashboard', sub: 'Payout readiness at a glance', icon: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>' },
+    { id: 'overview', label: 'Overview', sub: 'Your results on one dark board', icon: '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/><circle cx="18" cy="6" r="2.5"/>' },
     { id: 'journal', label: 'Journal', sub: 'Every trade, with notes and screenshots', icon: '<path d="M5 6h14M5 12h14M5 18h9"/>' },
     { id: 'reports', label: 'Reports', sub: 'Where you make money and where you lose it', icon: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' },
     { id: 'rules', label: 'Rules', sub: 'Account rules, backup and theme', icon: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>' }
@@ -1055,6 +1085,108 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
       need: Math.max(needPayout, needPct), needPayout: needPayout, needPct: needPct,
       tN: list.length, tW: tw.length, tL: tl.length, gw: gw, gl: gl
     };
+  }
+
+  /* ---------- overview board ---------- */
+  function ovMoney(n, plus) { return (n < 0 ? '-' : (plus && n > 0 ? '+' : '')) + '$' + Math.abs(Math.round(n * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: Math.abs(n) % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+  function ovCard(title, extra) { var c = el('section', 'ovcard' + (extra ? ' ' + extra : '')); if (title) c.appendChild(el('h3', null, title)); return c; }
+  function ovSec(text, cls) { return el('div', 'ovsec ' + cls, text); }
+  function ovRing(frac, label, sub, color) {
+    var C = 2 * Math.PI * 42, v = Math.max(0, Math.min(1, frac || 0)), d = el('div', 'ovring');
+    d.innerHTML = '<svg viewBox="0 0 100 100" role="img" aria-label="' + label + ' ' + Math.round(v * 100) + ' percent"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/>' +
+      (v > 0 ? '<circle cx="50" cy="50" r="42" fill="none" stroke="' + color + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (C * v).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 50 50)"/>' : '') + '</svg>';
+    var t = el('div', 'ovrt'); t.appendChild(el('b', null, frac === null ? '—' : (Math.round(v * 1000) / 10) + '%')); t.appendChild(el('span', null, sub)); d.appendChild(t); return d;
+  }
+  function ovStat(v, label, cls) { var d = el('div', 'ovst'); d.appendChild(el('b', cls || '', v)); d.appendChild(el('span', null, label)); return d; }
+  function ovLine(vals, W, H, labelsFn) {
+    var L = 54, R = 12, T = 12, B = 24, lo = Math.min.apply(null, [0].concat(vals)), hi = Math.max.apply(null, [0].concat(vals));
+    if (hi <= lo) hi = lo + 100;
+    var step = niceStep((hi - lo) / 4); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+    var n = Math.max(1, vals.length - 1), X = function (i) { return L + (W - L - R) * i / n; }, Y = function (v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
+    var end = vals[vals.length - 1], col = end >= 0 ? '#18c778' : '#ff5468', y0 = Y(0);
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Profit curve">';
+    for (var v = lo; v <= hi + step / 2; v += step) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="rgba(255,255,255,.07)"/><text x="' + (L - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end" fill="#8b93a7" font-size="11">' + (v < 0 ? '-' : '') + '$' + Math.abs(Math.round(v)).toLocaleString('en-US') + '</text>';
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y0.toFixed(1) + '" y2="' + y0.toFixed(1) + '" stroke="rgba(255,255,255,.25)"/>';
+    var pts = vals.map(function (y, i) { return X(i).toFixed(1) + ',' + Y(y).toFixed(1); }).join(' ');
+    s += '<polygon points="' + X(0).toFixed(1) + ',' + y0.toFixed(1) + ' ' + pts + ' ' + X(n).toFixed(1) + ',' + y0.toFixed(1) + '" fill="' + col + '" opacity=".16"/><polyline points="' + pts + '" fill="none" stroke="' + col + '" stroke-width="2.4" stroke-linejoin="round"/>';
+    s += '<circle cx="' + X(n).toFixed(1) + '" cy="' + Y(end).toFixed(1) + '" r="4.5" fill="' + col + '"/>';
+    if (labelsFn) s += '<text x="' + L + '" y="' + (H - 6) + '" fill="#8b93a7" font-size="11">' + labelsFn(0) + '</text><text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end" fill="#8b93a7" font-size="11">' + labelsFn(vals.length - 1) + '</text>';
+    return s + '</svg>';
+  }
+  function ovHist(list) {
+    var vals = list.map(function (e) { return e.pnl; }), mn = Math.min.apply(null, vals.concat([0])), mx = Math.max.apply(null, vals.concat([0]));
+    var step = niceStep(Math.max(mx - mn, 1) / 10), a = Math.floor(mn / step) * step, nb = Math.max(1, Math.round((Math.ceil(mx / step) * step - a) / step)), cnt = [];
+    for (var i = 0; i < nb; i++) cnt.push(0);
+    vals.forEach(function (v) { var k = Math.min(nb - 1, Math.max(0, Math.floor((v - a) / step + 1e-9))); cnt[k]++; });
+    var W = 640, H = 250, L = 10, R = 10, T = 22, B = 44, mc = Math.max.apply(null, cnt), bw = (W - L - R) / nb;
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="How many trades fell in each profit and loss range"><line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="rgba(255,255,255,.2)"/>';
+    cnt.forEach(function (c, i) {
+      var lo = a + i * step, hi = lo + step, h = mc ? (H - T - B) * c / mc : 0, x = L + i * bw + bw * .18, col = hi <= 0 ? '#ff5468' : (lo >= 0 ? '#18c778' : '#8b93a7');
+      if (c) s += '<rect x="' + x.toFixed(1) + '" y="' + (H - B - h).toFixed(1) + '" width="' + (bw * .64).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + col + '"/><text x="' + (x + bw * .32).toFixed(1) + '" y="' + (H - B - h - 5).toFixed(1) + '" text-anchor="middle" fill="#e8ecf4" font-size="11">' + c + '</text>';
+      s += '<text transform="translate(' + (x + bw * .32).toFixed(1) + ' ' + (H - B + 12) + ') rotate(40)" fill="#8b93a7" font-size="10">' + (lo < 0 ? '-' : '') + '$' + Math.abs(Math.round(lo)).toLocaleString('en-US') + '</text>';
+    });
+    return s + '</svg>';
+  }
+  function renderOverview(m) {
+    var box = $('ovBox'); if (!box) return; box.textContent = '';
+    var cmp = function (a, b) { return (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')) || (a.created || 0) - (b.created || 0); };
+    var all = Object.values(entries).filter(function (e) { return !e.bt; }).sort(cmp), g = m.rg, list = g.list.filter(function (e) { return !e.bt; }).sort(cmp), c = m.c;
+    var gw = list.filter(function (e) { return e.pnl > 0; }), gl = list.filter(function (e) { return e.pnl < 0; });
+    var sw = gw.reduce(function (a, e) { return a + e.pnl; }, 0), sl = -gl.reduce(function (a, e) { return a + e.pnl; }, 0), net = round2(sw - sl), N = list.length;
+    var avgW = gw.length ? sw / gw.length : 0, avgL = gl.length ? sl / gl.length : 0;
+    var strip = el('div', 'ovstrip');
+    [['Before tracking', money(c.startProfit), ''], ['Net profit in range', ovMoney(net, true), net >= 0 ? 'g' : 'r'], ['Account total', money(m.total), m.total >= 0 ? 'g' : 'r'], ['Payout available', money(m.avail), 'g'], ['Trades', String(N), '']].forEach(function (x) {
+      var d = el('div'); d.appendChild(el('b', x[2], x[1])); d.appendChild(el('span', null, x[0])); strip.appendChild(d);
+    });
+    box.appendChild(strip);
+    if (!N) { var e0 = ovCard(); e0.appendChild(el('p', 'ovempty', 'No trades in this date range yet. Log a trade, or change the dates at the top.')); box.appendChild(e0); return; }
+    box.appendChild(ovSec('OVERALL SUMMARY', 'g'));
+    var r1 = el('div', 'ovrow');
+    var p1 = ovCard('OVERALL PERFORMANCE');
+    [['Total gain', sw, '#18c778'], ['Total loss', -sl, '#ff5468'], ['Net', net, net >= 0 ? '#18c778' : '#ff5468']].forEach(function (x) {
+      var row = el('div', 'ovkv'); row.appendChild(el('span', null, x[0])); var b = el('b', null, ovMoney(x[1], true)); b.style.color = x[2]; row.appendChild(b); p1.appendChild(row);
+    });
+    var split = el('div', 'ovsplit'), tot = sw + sl || 1, a1 = el('i'), a2 = el('i'); a1.style.width = (sw / tot * 100) + '%'; a2.style.width = (sl / tot * 100) + '%'; split.appendChild(a1); split.appendChild(a2); p1.appendChild(split);
+    p1.appendChild(el('h4', null, 'BEST AND WORST SYMBOLS'));
+    var bySym = {}; list.forEach(function (e) { var k = e.symbol || 'No symbol'; bySym[k] = round2((bySym[k] || 0) + e.pnl); });
+    var sy = Object.keys(bySym).map(function (k) { return { k: k, v: bySym[k] }; }).sort(function (a, b) { return b.v - a.v; });
+    var pick = sy.length > 6 ? sy.slice(0, 3).concat(sy.slice(-3)) : sy, mxv = Math.max.apply(null, pick.map(function (x) { return Math.abs(x.v); }).concat([1]));
+    pick.forEach(function (x) {
+      var row = el('div', 'ovsym'); row.appendChild(el('span', null, x.k));
+      var bar = el('div', 'ovbar'), fill = el('i'); fill.style.width = Math.max(2, Math.abs(x.v) / mxv * 100) + '%'; fill.style.background = x.v >= 0 ? '#18c778' : '#ff5468'; bar.appendChild(fill); row.appendChild(bar);
+      var b = el('b', null, ovMoney(x.v, true)); b.style.color = x.v >= 0 ? '#18c778' : '#ff5468'; row.appendChild(b); p1.appendChild(row);
+    });
+    r1.appendChild(p1);
+    var p2 = ovCard('DISTRIBUTION OF PROFITS AND LOSSES'); var h = el('div', 'ovchart'); h.innerHTML = ovHist(list); p2.appendChild(h); p2.appendChild(el('p', 'ovnote', 'Number of trades by result in dollars')); r1.appendChild(p2);
+    var p3 = ovCard('OVERALL TRADE STATISTICS'), rings = el('div', 'ovrings');
+    rings.appendChild(ovRing(N ? gw.length / N : null, 'Win rate', 'Win rate', '#18c778')); rings.appendChild(ovRing(sw + sl ? sw / (sw + sl) : null, 'Profit share', 'Profit share', '#3ea6ff')); p3.appendChild(rings);
+    var sg = el('div', 'ovsg'), pf = sl > 0 ? (sw / sl).toFixed(2) : (sw > 0 ? '∞' : '—');
+    sg.appendChild(ovStat(String(gw.length), 'Winning trades', 'g')); sg.appendChild(ovStat(String(gl.length), 'Losing trades', 'r'));
+    sg.appendChild(ovStat(gw.length ? ovMoney(avgW) : '—', 'Average win', 'g')); sg.appendChild(ovStat(gl.length ? ovMoney(-avgL) : '—', 'Average loss', 'r'));
+    sg.appendChild(ovStat(avgL ? (avgW / avgL).toFixed(2) + ' : 1' : '—', 'Win / loss size')); sg.appendChild(ovStat(pf, 'Profit factor'));
+    sg.appendChild(ovStat(ovMoney(net / N, true), 'Expectancy per trade', net >= 0 ? 'g' : 'r')); sg.appendChild(ovStat(ovMoney(Math.max.apply(null, list.map(function (e) { return e.pnl; })), true), 'Best trade'));
+    p3.appendChild(sg); r1.appendChild(p3); box.appendChild(r1);
+    box.appendChild(ovSec('PERFORMANCE', 'r'));
+    var r2 = el('div', 'ovrow'), p4 = ovCard('PERFORMANCE PER PERIOD'), now = new Date(), td = todayStr();
+    var dow = (now.getDay() + 6) % 7, mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow), lmon = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() - 7), lsun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() - 1);
+    var D = function (d) { return dstr(d.getFullYear(), d.getMonth(), d.getDate()); }, ms = dstr(now.getFullYear(), now.getMonth(), 1), lm0 = new Date(now.getFullYear(), now.getMonth() - 1, 1), lm1 = new Date(now.getFullYear(), now.getMonth(), 0);
+    [['Today', td, td], ['This week', D(mon), td], ['Last week', D(lmon), D(lsun)], ['This month', ms, td], ['Last month', D(lm0), D(lm1)], ['Year to date', dstr(now.getFullYear(), 0, 1), td], ['All time', '0000-00-00', '9999-99-99']].forEach(function (x) {
+      var sub = all.filter(function (e) { return e.date >= x[1] && e.date <= x[2]; }), v = round2(sub.reduce(function (a, e) { return a + e.pnl; }, 0));
+      var row = el('div', 'ovkv'); row.appendChild(el('span', null, x[0])); row.appendChild(el('em', null, sub.length + (sub.length === 1 ? ' trade' : ' trades')));
+      var b = el('b', null, sub.length ? (v > 0 ? '▲ ' : (v < 0 ? '▼ ' : '')) + ovMoney(v, true) : '—'); b.style.color = v > 0 ? '#18c778' : (v < 0 ? '#ff5468' : ''); row.appendChild(b); p4.appendChild(row);
+    });
+    r2.appendChild(p4);
+    var p5 = ovCard('PERFORMANCE CURVE'), run = 0, cv = [0]; list.forEach(function (e) { run = round2(run + e.pnl); cv.push(run); });
+    var ch = el('div', 'ovchart tall'); ch.innerHTML = ovLine(cv, 640, 250, function (i) { return i === 0 ? 'Start' : shortDate(list[i - 1].date); }); p5.appendChild(ch);
+    p5.appendChild(el('p', 'ovnote', N + (N === 1 ? ' trade' : ' trades') + ' · running total ' + ovMoney(run, true))); r2.appendChild(p5);
+    var p6 = ovCard('WEEKLY PROFIT AND LOSS'), wk = {};
+    all.forEach(function (e) { var d = new Date(e.date + 'T12:00:00'), k = D(new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7))); wk[k] = round2((wk[k] || 0) + e.pnl); });
+    var wks = Object.keys(wk).sort().slice(-12), wv = wks.map(function (k) { return wk[k]; }), W = 400, H = 250, bl = 8, bt = 22, bb = 30, mxw = Math.max.apply(null, wv.map(Math.abs).concat([1])), zero = bt + (H - bt - bb) / 2, bwid = (W - 2 * bl) / Math.max(1, wks.length);
+    var ws = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Profit and loss by week"><line x1="' + bl + '" x2="' + (W - bl) + '" y1="' + zero + '" y2="' + zero + '" stroke="rgba(255,255,255,.25)"/>';
+    wv.forEach(function (v, i) { var hh = Math.abs(v) / mxw * (H - bt - bb) / 2, x = bl + i * bwid + bwid * .2; ws += '<rect x="' + x.toFixed(1) + '" y="' + (v >= 0 ? zero - hh : zero).toFixed(1) + '" width="' + (bwid * .6).toFixed(1) + '" height="' + Math.max(1, hh).toFixed(1) + '" rx="2" fill="' + (v >= 0 ? '#18c778' : '#ff5468') + '"/><text transform="translate(' + (x + bwid * .3).toFixed(1) + ' ' + (H - bb + 12) + ') rotate(40)" fill="#8b93a7" font-size="10">' + shortDate(wks[i]) + '</text>'; });
+    var wc = el('div', 'ovchart'); wc.innerHTML = ws + '</svg>'; p6.appendChild(wc);
+    var lastW = wv.length ? wv[wv.length - 1] : 0; p6.appendChild(el('p', 'ovnote', wks.length ? 'Latest week ' + ovMoney(lastW, true) : 'No weeks yet')); r2.appendChild(p6);
+    box.appendChild(r2);
   }
 
   /* ---------- dashboard ---------- */
@@ -1530,7 +1662,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     $('welcomeHint').textContent = !sb
       ? 'Private by design. Everything you enter stays in this browser on this device. Nothing is sent to a server, and nobody else can see it.'
       : (user ? 'Your trades sync to your account. Sign in on any device to see them.' : 'Create a free account to see your trades on any device. Your data is private to your account.');
-    renderKpis(m); renderReady(m); renderDonuts(m); renderChart(m); renderBars(m); renderLimits(m); renderCal(m); renderJournal(m); renderReports(m); renderStat();
+    renderOverview(m); renderKpis(m); renderReady(m); renderDonuts(m); renderChart(m); renderBars(m); renderLimits(m); renderCal(m); renderJournal(m); renderReports(m); renderStat();
   }
   function setWarn(t) { $('warn').textContent = t || ''; }
 
