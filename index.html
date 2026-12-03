@@ -272,6 +272,12 @@ legend { padding: 0; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
 .tagchips input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .tagchips label { color: var(--fg); font-size: 13px; padding: 7px 12px; min-height: 36px; border: 1px solid var(--line); background: var(--bg); border-radius: 999px; cursor: pointer; display: block; }
 .tagchips input:checked + label { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+.tagwrap { position: relative; display: inline-flex; }
+.tagchips label.cust { padding-right: 28px; }
+.tagx { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 16px; line-height: 1; cursor: pointer; padding: 0; }
+.tagx:hover { background: var(--line); color: var(--fg); }
+.tagadd { display: flex; gap: 8px; margin-top: 10px; }
+.tagadd input { flex: 1; min-width: 0; }
 .tagchips input:focus-visible + label { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
 .msg { margin: 0; font-size: 13px; color: var(--muted); min-height: 1.2em; }
@@ -734,6 +740,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
       <fieldset>
         <legend>What happened</legend>
         <div class="tagchips" id="eTags"></div>
+        <div class="tagadd"><input id="tagNew" type="text" maxlength="30" placeholder="Add your own, e.g. Broke news rule" autocomplete="off"><button type="button" id="tagAdd" class="btn">Add</button></div>
       </fieldset>
       <label for="eNotes">Notes
         <textarea id="eNotes" maxlength="5000" placeholder="What did you see? Why did you take it? What would you do next time?"></textarea>
@@ -870,7 +877,9 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     ['dailyTarget', 'Daily target', 'Stop trading when you reach it'],
     ['stopLoss', 'Daily stop loss', 'Stop trading when you lose this much']
   ];
-  var TAGS = ['Followed plan', 'Great patience', 'FOMO', 'Revenge trade', 'Moved stop', 'Overtraded', 'Early exit', 'Late entry'];
+  var TAGS = ['Followed plan', 'Great patience', 'Waited for confirmation', 'Good risk management', 'Took partials', 'Let winner run', 'Perfect entry',
+    'Early entry', 'Late entry', 'Early exit', 'Late exit', 'Cut winner short', 'Held loser too long', 'Moved stop', 'Removed stop', 'Broke my rules',
+    'Over-sized', 'Overtraded', 'Chased price', 'FOMO', 'Revenge trade', 'Impatient', 'Hesitated', 'Emotional', 'Missed setup', 'News spike', 'Bad market conditions'];
   var COLORS = [['#ff4d5e', 'Red'], ['#ffd23f', 'Yellow'], ['#2fdc84', 'Green'], ['#4da3ff', 'Blue'], ['#ffffff', 'White']];
   var VIEWS = [
     { id: 'dashboard', label: 'Dashboard', sub: 'Payout readiness at a glance', icon: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>' },
@@ -1677,13 +1686,58 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     Object.keys(syms).forEach(function (s) { var o = el('option'); o.value = s; sl.appendChild(o); });
     Object.keys(setups).forEach(function (s) { var o = el('option'); o.value = s; tl.appendChild(o); });
   }
-  function buildTags() {
-    var box = $('eTags');
-    TAGS.forEach(function (t, i) {
-      var inp = el('input'); inp.type = 'checkbox'; inp.id = 'tg' + i; inp.value = t;
-      var lab = el('label', null, t); lab.setAttribute('for', 'tg' + i);
-      box.appendChild(inp); box.appendChild(lab);
+  function takeTags(src) {
+    if (src && Array.isArray(src.customTags)) {
+      var out = [];
+      src.customTags.forEach(function (t) { if (typeof t === 'string') { t = t.trim().slice(0, 30); if (t && out.indexOf(t) < 0 && TAGS.indexOf(t) < 0) out.push(t); } });
+      cfg.customTags = out.slice(0, 40);
+    }
+  }
+  // Build the chips. `on` = tags to show as ticked; `extra` = tags on this trade that are not in any list.
+  function buildTags(on, extra) {
+    var box = $('eTags'); box.textContent = '';
+    on = on || []; extra = extra || [];
+    var custom = cfg.customTags || [];
+    var all = TAGS.concat(custom);
+    extra.forEach(function (t) { if (all.indexOf(t) < 0) all.push(t); });
+    all.forEach(function (t, i) {
+      var isCustom = i >= TAGS.length;
+      var wrap = el('span', 'tagwrap');
+      var inp = el('input'); inp.type = 'checkbox'; inp.id = 'tg' + i; inp.value = t; inp.checked = on.indexOf(t) >= 0;
+      var lab = el('label', isCustom ? 'cust' : null, t); lab.setAttribute('for', 'tg' + i);
+      wrap.appendChild(inp); wrap.appendChild(lab);
+      if (isCustom && custom.indexOf(t) >= 0) {
+        var x = el('button', 'tagx', '×'); x.type = 'button'; x.title = 'Remove this tag from your list'; x.setAttribute('aria-label', 'Remove tag ' + t);
+        x.addEventListener('click', function () { removeCustomTag(t); });
+        wrap.appendChild(x);
+      }
+      box.appendChild(wrap);
     });
+  }
+  function tickedTags() { return Array.from(document.querySelectorAll('#eTags input:checked')).map(function (i) { return i.value; }); }
+  async function saveTagList() {
+    cfgUpdated = Date.now(); markCfg();
+    try { await dbPut('kv', cfg, 'cfg'); await dbPut('kv', cfgUpdated, 'cfgUpdated'); await saveDirty(); } catch (e) {}
+    if (user) scheduleSync && scheduleSync();
+  }
+  function addCustomTag() {
+    var inp = $('tagNew'), t = inp.value.trim().slice(0, 30);
+    if (!t) return;
+    var low = t.toLowerCase(), have = TAGS.concat(cfg.customTags || []);
+    var hit = have.filter(function (h) { return h.toLowerCase() === low; })[0];
+    var ticked = tickedTags();
+    if (hit) { if (ticked.indexOf(hit) < 0) ticked.push(hit); }
+    else {
+      if ((cfg.customTags || []).length >= 40) { eMsg('You can keep up to 40 of your own tags. Remove one first.', true); return; }
+      cfg.customTags = (cfg.customTags || []).concat([t]); ticked.push(t); saveTagList();
+    }
+    if (ticked.length > 20) { eMsg('Max 20 tags on one trade.', true); return; }
+    buildTags(ticked); inp.value = ''; eMsg(''); inp.focus();
+  }
+  function removeCustomTag(t) {
+    cfg.customTags = (cfg.customTags || []).filter(function (x) { return x !== t; });
+    saveTagList();
+    buildTags(tickedTags().filter(function (x) { return x !== t; }));
   }
   function eMsg(t, err) { var m = $('eMsg'); m.textContent = t || ''; m.className = 'msg' + (err ? ' err' : ''); }
   function openEntry(id, date) {
@@ -1701,7 +1755,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     (e && e.pnl < 0 ? $('sLoss') : $('sWin')).checked = true;
     $('eSetup').value = e ? e.setup : '';
     (document.getElementById('rt' + (e ? e.rating : 0)) || $('rt0')).checked = true;
-    document.querySelectorAll('#eTags input').forEach(function (i) { i.checked = !!(e && e.tags && e.tags.indexOf(i.value) >= 0); });
+    buildTags(e && e.tags ? e.tags : [], e && e.tags ? e.tags : []); $('tagNew').value = '';
     $('eNotes').value = e ? e.notes : '';
     eMsg('');
     renderShots();
@@ -1784,7 +1838,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
       pnl: round2(sign * Math.abs(Number(raw))),
       setup: $('eSetup').value.trim().slice(0, 60),
       rating: Number(document.querySelector('input[name="rate"]:checked').value) || 0,
-      tags: Array.from(document.querySelectorAll('#eTags input:checked')).map(function (i) { return i.value; }),
+      tags: tickedTags(),
       notes: $('eNotes').value.slice(0, 5000),
       images: draft.images.slice(),
       created: old ? old.created : Date.now(), updated: Date.now()
@@ -1968,7 +2022,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
       symbol: typeof e.symbol === 'string' ? e.symbol.slice(0, 16) : '', side: e.side === 'long' || e.side === 'short' ? e.side : '',
       pnl: round2(Number(e.pnl)), setup: typeof e.setup === 'string' ? e.setup.slice(0, 60) : '',
       rating: Math.max(0, Math.min(5, Math.round(Number(e.rating) || 0))),
-      tags: Array.isArray(e.tags) ? e.tags.filter(function (t) { return typeof t === 'string'; }).slice(0, 12).map(function (t) { return t.slice(0, 40); }) : [],
+      tags: Array.isArray(e.tags) ? e.tags.filter(function (t) { return typeof t === 'string'; }).slice(0, 20).map(function (t) { return t.slice(0, 40); }) : [],
       notes: typeof e.notes === 'string' ? e.notes.slice(0, 5000) : '',
       images: Array.isArray(e.images) ? e.images.filter(function (t) { return typeof t === 'string'; }).slice(0, 12) : [],
       created: isFinite(e.created) ? Number(e.created) : Date.now(), updated: isFinite(e.updated) ? Number(e.updated) : Date.now()
@@ -1996,6 +2050,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
       }
       if (d.cfg && typeof d.cfg === 'object') {
         for (var k in DEF) { if (typeof d.cfg[k] === 'number' && isFinite(d.cfg[k])) cfg[k] = d.cfg[k]; }
+        takeTags(d.cfg);
         cfgUpdated = Date.now(); markCfg();
         await dbPut('kv', cfg, 'cfg'); await dbPut('kv', cfgUpdated, 'cfgUpdated');
         fillFields();
@@ -2073,6 +2128,8 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     syncRangeUi(); renderAll();
   }
   function wire() {
+    $('tagAdd').addEventListener('click', addCustomTag);
+    $('tagNew').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); addCustomTag(); } });
     syncRangeUi();
     $('rangeSel').addEventListener('change', function () { setRange(this.value); });
     $('rFrom').addEventListener('change', function () { setRange('custom', this.value, undefined); });
@@ -2210,6 +2267,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     if (!row || !(Number(row.updated) > cfgUpdated)) return false;
     var d = row.data || {};
     for (var k in DEF) { if (typeof d[k] === 'number' && isFinite(d[k])) cfg[k] = d[k]; }
+    takeTags(d);
     cfgUpdated = Number(row.updated); dirty.cfg = false;
     await dbPut('kv', cfg, 'cfg'); await dbPut('kv', cfgUpdated, 'cfgUpdated'); await saveDirty();
     return true;
@@ -2358,7 +2416,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
     setWarn('');
     try {
       var c = await dbGet('kv', 'cfg');
-      if (c) for (var k in DEF) { if (typeof c[k] === 'number' && isFinite(c[k])) cfg[k] = c[k]; }
+      if (c) { for (var k in DEF) { if (typeof c[k] === 'number' && isFinite(c[k])) cfg[k] = c[k]; } takeTags(c); }
       cfgUpdated = Number(await dbGet('kv', 'cfgUpdated')) || 0;
       lastSync = Number(await dbGet('kv', 'lastSync')) || 0;
       var d = await dbGet('kv', 'dirty');
@@ -2393,6 +2451,7 @@ dialog:not(.auth)::backdrop { background: rgba(5, 4, 12, .62); -webkit-backdrop-
       }
       if (oc && cfgUpdated === 0) {
         for (var k in DEF) { if (typeof oc[k] === 'number' && isFinite(oc[k])) cfg[k] = oc[k]; }
+        takeTags(oc);
         cfgUpdated = Date.now(); markCfg();
         await dbPut('kv', cfg, 'cfg'); await dbPut('kv', cfgUpdated, 'cfgUpdated');
       }
